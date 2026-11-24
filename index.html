@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dad Family Kos - Hunian Nyaman & Strategis</title>
+  <title>DAD Family Kost - Hunian Nyaman Serba Dekat (Comal, Pemalang)</title>
   <style>
     :root {
-      --primary: #1e40af;
+      --primary: #1e3a8a;
       --primary-hover: #1d4ed8;
       --accent: #f59e0b;
       --bg-light: #f8fafc;
@@ -16,7 +16,7 @@
       --danger: #dc2626;
       --warning: #d97706;
       --white: #ffffff;
-      --card-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+      --card-shadow: 0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -2px rgba(0,0,0,0.06);
     }
 
     * {
@@ -51,7 +51,7 @@
     }
 
     .logo {
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       font-weight: 700;
       color: var(--primary);
       text-decoration: none;
@@ -64,6 +64,7 @@
       display: flex;
       list-style: none;
       gap: 1.5rem;
+      align-items: center;
     }
 
     .nav-links a {
@@ -78,42 +79,69 @@
     }
 
     .btn-nav {
-      background: var(--primary);
+      background: #25d366;
       color: white !important;
       padding: 0.5rem 1rem;
       border-radius: 6px;
+      font-weight: 600 !important;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-nav:hover {
+      background: #20ba59;
     }
 
     /* Hero */
     .hero {
-      background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
       color: white;
-      padding: 4rem 1.5rem;
+      padding: 4.5rem 1.5rem 4rem;
       text-align: center;
     }
 
     .hero-content {
-      max-width: 800px;
+      max-width: 820px;
       margin: 0 auto;
     }
 
     .hero h1 {
-      font-size: 2.5rem;
+      font-size: 2.6rem;
+      margin-bottom: 0.8rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .hero-tagline {
+      font-size: 1.35rem;
+      color: #fde047;
+      font-weight: 600;
       margin-bottom: 1rem;
     }
 
     .hero p {
-      font-size: 1.15rem;
-      opacity: 0.9;
-      margin-bottom: 1.8rem;
+      font-size: 1.1rem;
+      opacity: 0.95;
+      margin-bottom: 2rem;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
     }
 
     .btn-cta {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
       background: var(--accent);
       color: #1e293b;
       font-weight: 700;
-      padding: 0.75rem 1.75rem;
+      padding: 0.8rem 1.6rem;
       border-radius: 8px;
       text-decoration: none;
       box-shadow: 0 4px 10px rgba(0,0,0,0.15);
@@ -123,6 +151,51 @@
     .btn-cta:hover {
       transform: translateY(-2px);
       background: #eab308;
+    }
+
+    .btn-cta-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #25d366;
+      color: white;
+      font-weight: 700;
+      padding: 0.8rem 1.6rem;
+      border-radius: 8px;
+      text-decoration: none;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .btn-cta-secondary:hover {
+      transform: translateY(-2px);
+      background: #20ba59;
+    }
+
+    /* Banner Status Kamar Penuh */
+    .status-alert {
+      background: #fef3c7;
+      border-left: 5px solid #f59e0b;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      margin-bottom: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .status-alert p {
+      color: #92400e;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .status-alert a {
+      color: #b45309;
+      font-weight: 700;
+      text-decoration: underline;
     }
 
     /* Container */
@@ -147,10 +220,47 @@
       color: var(--text-muted);
     }
 
+    /* Galeri Foto Dokumentasi */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .gallery-item {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--card-shadow);
+      border: 1px solid #e2e8f0;
+      transition: transform 0.2s;
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-3px);
+    }
+
+    .gallery-img {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-caption {
+      padding: 1rem 1.2rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      text-align: center;
+      background: #fafafa;
+    }
+
     /* Kamar Grid */
     .grid-kamar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
       gap: 2rem;
     }
 
@@ -162,6 +272,13 @@
       display: flex;
       flex-direction: column;
       position: relative;
+      border: 1px solid #e2e8f0;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .kamar-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
     }
 
     /* Foto Kamar & Placeholder */
@@ -180,53 +297,62 @@
       display: block;
     }
 
-    .kamar-img-placeholder {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #475569;
-      font-weight: 600;
-      background: #e2e8f0;
-    }
-
     .badge-status {
       position: absolute;
       top: 12px;
       right: 12px;
-      padding: 0.35rem 0.75rem;
+      padding: 0.35rem 0.85rem;
       border-radius: 20px;
       font-size: 0.8rem;
       font-weight: 700;
       color: white;
       z-index: 2;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
     }
 
     .badge-tersedia { background-color: var(--success); }
     .badge-dipesan { background-color: var(--warning); }
     .badge-terisi { background-color: var(--danger); }
 
+    .kamar-badge-type {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.82);
+      color: white;
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      z-index: 2;
+    }
+
     .kamar-body {
-      padding: 1.5rem;
+      padding: 1.4rem;
       flex-grow: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
 
+    .kamar-title {
+      font-size: 1.25rem;
+      color: var(--text-dark);
+      font-weight: 700;
+    }
+
     .kamar-price {
       font-size: 1.4rem;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--primary);
-      margin: 0.5rem 0 1rem;
+      margin: 0.4rem 0 1rem;
     }
 
     .kamar-features {
       list-style: none;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.4rem;
       color: #475569;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
     .kamar-features li {
@@ -236,26 +362,22 @@
       gap: 0.5rem;
     }
 
-    .btn-booking {
+    .btn-terisi-info {
       display: block;
       text-align: center;
-      background: var(--primary);
-      color: white;
+      background: #f1f5f9;
+      color: #334155;
       padding: 0.65rem;
       border-radius: 6px;
       text-decoration: none;
       font-weight: 600;
-      transition: background 0.2s;
+      border: 1px solid #cbd5e1;
+      transition: background 0.2s, color 0.2s;
     }
 
-    .btn-booking:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-disabled {
-      background: #94a3b8;
-      cursor: not-allowed;
-      pointer-events: none;
+    .btn-terisi-info:hover {
+      background: #e2e8f0;
+      color: #1e293b;
     }
 
     /* Fasilitas */
@@ -267,15 +389,22 @@
 
     .fasilitas-card {
       background: white;
-      padding: 1.5rem;
+      padding: 1.8rem 1.5rem;
       border-radius: 10px;
       box-shadow: var(--card-shadow);
       text-align: center;
+      border: 1px solid #e2e8f0;
     }
 
     .fasilitas-card .icon {
-      font-size: 2.2rem;
-      margin-bottom: 0.5rem;
+      font-size: 2.4rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .fasilitas-card h4 {
+      font-size: 1.1rem;
+      color: var(--primary);
+      margin-bottom: 0.3rem;
     }
 
     /* Booking & Kontak */
@@ -283,18 +412,22 @@
       background: white;
       border-radius: 12px;
       box-shadow: var(--card-shadow);
-      padding: 2rem;
+      padding: 2.2rem;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 2rem;
+      gap: 2.5rem;
+      border: 1px solid #e2e8f0;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 820px) {
       .contact-box {
         grid-template-columns: 1fr;
       }
       .nav-links {
         display: none;
+      }
+      .hero h1 {
+        font-size: 2rem;
       }
     }
 
@@ -306,23 +439,31 @@
       display: block;
       margin-bottom: 0.4rem;
       font-weight: 600;
+      font-size: 0.95rem;
     }
 
     .form-group input, .form-group select, .form-group textarea {
       width: 100%;
-      padding: 0.65rem;
+      padding: 0.7rem;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
-      font-size: 1rem;
+      font-size: 0.95rem;
+      background: #fdfdfd;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.15);
     }
 
     .btn-submit {
       background: #25d366;
       color: white;
       border: none;
-      padding: 0.75rem 1.5rem;
+      padding: 0.85rem 1.5rem;
       border-radius: 6px;
-      font-size: 1rem;
+      font-size: 1.05rem;
       font-weight: 700;
       cursor: pointer;
       width: 100%;
@@ -330,19 +471,41 @@
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
+      transition: background 0.2s;
     }
 
     .btn-submit:hover {
       background: #20ba59;
     }
 
+    /* Info Kontak Detail */
+    .contact-info-list {
+      margin-top: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .contact-item {
+      display: flex;
+      gap: 0.8rem;
+      margin-bottom: 0.9rem;
+      align-items: flex-start;
+    }
+
+    .contact-item-icon {
+      font-size: 1.25rem;
+      color: var(--primary);
+      min-width: 24px;
+    }
+
     /* Google Maps Container */
     .map-container {
       width: 100%;
-      height: 230px;
+      height: 220px;
       border-radius: 8px;
       overflow: hidden;
-      margin-top: 0.5rem;
+      margin-top: 0.6rem;
+      margin-bottom: 0.8rem;
+      border: 1px solid #cbd5e1;
     }
 
     .map-container iframe {
@@ -351,18 +514,55 @@
       border: 0;
     }
 
+    .btn-maps {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #ea4335;
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .btn-maps:hover {
+      background: #d33828;
+    }
+
+    .btn-wa-direct {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #25d366;
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      margin-right: 0.5rem;
+      transition: background 0.2s;
+    }
+
+    .btn-wa-direct:hover {
+      background: #20ba59;
+    }
+
     /* Footer */
     footer {
       background: #0f172a;
       color: white;
       text-align: center;
-      padding: 2rem 1rem;
-      margin-top: 3rem;
+      padding: 2.5rem 1.5rem;
+      margin-top: 4rem;
     }
 
     footer p {
-      opacity: 0.8;
-      font-size: 0.9rem;
+      opacity: 0.85;
+      font-size: 0.92rem;
     }
   </style>
 </head>
@@ -371,12 +571,13 @@
   <!-- Navbar -->
   <header>
     <div class="nav-container">
-      <a href="#" class="logo">🏠 Dad Family Kos</a>
+      <a href="#" class="logo">🏠 DAD Family Kost</a>
       <ul class="nav-links">
+        <li><a href="#galeri">Galeri Foto</a></li>
         <li><a href="#kamar">Pilihan Kamar</a></li>
         <li><a href="#fasilitas">Fasilitas</a></li>
         <li><a href="#lokasi">Lokasi & Kontak</a></li>
-        <li><a href="#booking" class="btn-nav">Pesan Kamar</a></li>
+        <li><a href="https://wa.me/6282313736013?text=Halo%20Pak%20Sutrisno,%20saya%20ingin%20tanya%20informasi%20ketersediaan%20kamar%20di%20DAD%20Family%20Kost" target="_blank" class="btn-nav">💬 Hubungi Pemilik</a></li>
       </ul>
     </div>
   </header>
@@ -384,121 +585,214 @@
   <!-- Hero Section -->
   <section class="hero">
     <div class="hero-content">
-      <h1>Selamat Datang di Kos "Dad Family Kos"</h1>
-      <p>Hunian nyaman, bersih, aman, dan strategis untuk mahasiswa serta pekerja. Cek ketersediaan kamar dan pesan kamar Anda sekarang dengan mudah!</p>
-      <a href="#kamar" class="btn-cta">Lihat Kamar Tersedia 🛏️</a>
+      <h1>Selamat Datang di DAD Family Kost</h1>
+      <div class="hero-tagline">✨ Hunian Nyaman Serba Dekat ✨</div>
+      <p>Hunian kos nyaman, tenang, dan strategis di kawasan Comal, Pemalang. Seluruh kamar dilengkapi fasilitas kamar mandi dalam dan dapur pribadi di dalam kamar, serta WiFi dan area parkir motor aman.</p>
+      
+      <div class="hero-actions">
+        <a href="#kamar" class="btn-cta">🛏️ Lihat Daftar Kamar</a>
+        <a href="https://wa.me/6282313736013?text=Halo%20Pak%20Sutrisno,%20saya%20ingin%20tanya%20informasi%20kamar%20di%20DAD%20Family%20Kost" target="_blank" class="btn-cta-secondary">💬 Chat Pemilik (Pak Sutrisno)</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Galeri Dokumentasi Asli Kost -->
+  <section class="container" id="galeri" style="padding-bottom: 1rem;">
+    <div class="section-title">
+      <h2>📸 Dokumentasi & Suasana Kost</h2>
+      <p>Foto asli kondisi ruangan, dapur dalam, dan kamar mandi di DAD Family Kost</p>
+    </div>
+
+    <div class="gallery-grid">
+      <div class="gallery-item">
+        <img src="images/interior-kamar.jpeg" alt="Suasana Kamar dan Interior" class="gallery-img">
+        <div class="gallery-caption">🛏️ Ruang Kamar & Sekat Depan</div>
+      </div>
+      <div class="gallery-item">
+        <img src="images/dapur-dalam.jpeg" alt="Dapur Dalam Pribadi" class="gallery-img">
+        <div class="gallery-caption">🍳 Dapur Pribadi di Setiap Kamar</div>
+      </div>
+      <div class="gallery-item">
+        <img src="images/kamar-mandi.jpeg" alt="Kamar Mandi Dalam" class="gallery-img">
+        <div class="gallery-caption">🚿 Kamar Mandi Dalam Bersih</div>
+      </div>
     </div>
   </section>
 
   <!-- Bagian Kamar -->
   <section class="container" id="kamar">
+    
+    <!-- Info Banner Ketersediaan -->
+    <div class="status-alert">
+      <p>ℹ️ <strong>Status Ketersediaan:</strong> Saat ini seluruh kamar (Kamar 1 s.d. 6) sedang <strong>Terisi Penuh</strong>. Anda tetap dapat menghubungi pemilik untuk menanyakan jadwal ketersediaan kamar berikutnya atau mendaftar daftar tunggu (*waiting list*).</p>
+      <a href="#booking">Tanya Ketersediaan / Booking ➔</a>
+    </div>
+
     <div class="section-title">
-      <h2>Pilihan & Status Ketersediaan Kamar</h2>
-      <p>Informasi harga dan status keterisian kamar Kos Dad Family</p>
+      <h2>Pilihan & Status Kamar</h2>
+      <p>Daftar kamar, harga sewa, fasilitas dalam, dan status keterisian</p>
     </div>
 
     <div class="grid-kamar">
       
       <!-- ========================================== -->
-      <!-- 🛏️ KAMAR 1: TIPE A                         -->
+      <!-- 🛏️ KAMAR 1: KOSONGAN                      -->
       <!-- ========================================== -->
       <div class="kamar-card">
         <div class="kamar-img-wrap">
-          <!-- 💡 UBAH GAMBAR: Masukkan foto ke folder images/, lalu ganti tag img di bawah -->
-          <!-- Contoh: <img src="images/kamar-a.jpg" alt="Kamar Tipe A" class="kamar-img"> -->
-          <div class="kamar-img-placeholder">
-            <span>📷 Foto Kamar Tipe A</span>
-          </div>
-
-          <!-- 💡 UBAH STATUS: Pilih badge-tersedia, badge-dipesan, atau badge-terisi -->
-          <span class="badge-status badge-tersedia">Tersedia</span>
-        </div>
-
-        <div class="kamar-body">
-          <div>
-            <h3>Kamar Tipe A (Standar)</h3>
-            
-            <!-- 💡 UBAH HARGA DI SINI -->
-            <p class="kamar-price">Rp 800.000 <span style="font-size: 0.85rem; font-weight: normal; color: #64748b;">/ bulan</span></p>
-            
-            <ul class="kamar-features">
-              <li>✅ Ukuran 3 x 3 meter</li>
-              <li>✅ Kasur busa & bantal</li>
-              <li>✅ Lemari pakaian & meja belajar</li>
-              <li>✅ Kamar mandi luar (bersih)</li>
-              <li>✅ Sudah termasuk listrik & air</li>
-            </ul>
-          </div>
-          <a href="#booking" class="btn-booking">Pesan Kamar Ini</a>
-        </div>
-      </div>
-
-      <!-- ========================================== -->
-      <!-- 🛏️ KAMAR 2: TIPE B                         -->
-      <!-- ========================================== -->
-      <div class="kamar-card">
-        <div class="kamar-img-wrap">
-          <!-- 💡 UBAH GAMBAR: Masukkan foto ke folder images/, lalu ganti tag img di bawah -->
-          <!-- Contoh: <img src="images/kamar-b.jpg" alt="Kamar Tipe B" class="kamar-img"> -->
-          <div class="kamar-img-placeholder">
-            <span>📷 Foto Kamar Mandi Dalam</span>
-          </div>
-
-          <!-- 💡 UBAH STATUS -->
-          <span class="badge-status badge-tersedia">Tersedia</span>
-        </div>
-
-        <div class="kamar-body">
-          <div>
-            <h3>Kamar Tipe B (KM Dalam)</h3>
-            
-            <!-- 💡 UBAH HARGA DI SINI -->
-            <p class="kamar-price">Rp 1.100.000 <span style="font-size: 0.85rem; font-weight: normal; color: #64748b;">/ bulan</span></p>
-            
-            <ul class="kamar-features">
-              <li>✅ Ukuran 3.5 x 3.5 meter</li>
-              <li>✅ Kamar Mandi Dalam</li>
-              <li>✅ Kasur springbed & bantal</li>
-              <li>✅ Lemari pakaian besar & meja kerja</li>
-              <li>✅ Ventilasi udara sejuk & jendela</li>
-            </ul>
-          </div>
-          <a href="#booking" class="btn-booking">Pesan Kamar Ini</a>
-        </div>
-      </div>
-
-      <!-- ========================================== -->
-      <!-- 🛏️ KAMAR 3: TIPE C                         -->
-      <!-- ========================================== -->
-      <div class="kamar-card">
-        <div class="kamar-img-wrap">
-          <!-- 💡 UBAH GAMBAR: Masukkan foto ke folder images/, lalu ganti tag img di bawah -->
-          <!-- Contoh: <img src="images/kamar-c.jpg" alt="Kamar Tipe C" class="kamar-img"> -->
-          <div class="kamar-img-placeholder">
-            <span>📷 Foto Kamar AC VIP</span>
-          </div>
-
-          <!-- 💡 UBAH STATUS (Contoh: jika penuh ganti jadi badge-terisi) -->
+          <span class="kamar-badge-type">Tipe Kosongan</span>
+          <img src="images/interior-kamar.jpeg" alt="Foto Kamar 1 Kosongan" class="kamar-img">
           <span class="badge-status badge-terisi">Terisi</span>
         </div>
 
         <div class="kamar-body">
           <div>
-            <h3>Kamar Tipe C (Kamar AC / VIP)</h3>
-            
-            <!-- 💡 UBAH HARGA DI SINI -->
-            <p class="kamar-price">Rp 1.400.000 <span style="font-size: 0.85rem; font-weight: normal; color: #64748b;">/ bulan</span></p>
-            
+            <h3 class="kamar-title">Kamar 1 (Kosongan)</h3>
+            <p class="kamar-price">Rp 600.000 <span style="font-size: 0.85rem; font-weight: normal; color: #64748b;">/ bulan</span></p>
             <ul class="kamar-features">
-              <li>✅ Kamar Mandi Dalam</li>
-              <li>✅ AC (Air Conditioner)</li>
-              <li>✅ Kasur Springbed Premium</li>
-              <li>✅ Meja kerja & lemari cermin</li>
-              <li>✅ Parkir motor khusus</li>
+              <li>✅ <strong>Kamar Mandi Dalam</strong></li>
+              <li>✅ <strong>Dapur Dalam (Pribadi)</strong></li>
+              <li>✅ Ruangan bersih & sirkulasi udara baik</li>
+              <li>✅ Bebas bawa perlengkapan sendiri</li>
+              <li>✅ Air bersih lancar & listrik</li>
             </ul>
           </div>
-          <!-- Jika terisi gunakan class btn-disabled, jika kosong gunakan class btn-booking -->
-          <a href="#" class="btn-booking btn-disabled">Saat Ini Penuh</a>
+          <a href="#booking" class="btn-terisi-info">ℹ️ Terisi (Tanya Jadwal Kosong)</a>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- 🛏️ KAMAR 2: ISIAN                         -->
+      <!-- ========================================== -->
+      <div class="kamar-card">
+        <div class="kamar-img-wrap">
+          <span class="kamar-badge-type">Tipe Isian Lengkap</span>
+          <img src="images/interior-kamar.jpeg" alt="Foto Kamar 2 Isian" class="kamar-img">
+          <span class="badge-status badge-terisi">Terisi</span>
+        </div>
+
+        <div class="kamar-body">
+          <div>
+            <h3 class="kamar-title">Kamar 2 (Isian Lengkap)</h3>
+            <p class="kamar-price">Rp 700.000 <span style="font-size: 0.85rem; font-weight: normal; color: #64748b;">/ bulan</span></p>
+            <ul class="kamar-features">
+              <li>✅ <strong>Kamar Mandi Dalam</strong></li>
+              <li>✅ <strong>Dapur Dalam (Pribadi)</strong></li>
+              <li>✅ <strong>Kasur & Sprei Nyaman</strong></li>
+              <li>✅ <strong>Lemari Pakaian</strong></li>
+              <li>✅ <strong>Meja & Kursi</strong></li>
+              <li>✅ <strong>Kipas Angin</strong></li>
+            </ul>
+          </div>
+          <a href="#booking" class="btn-terisi-info">ℹ️ Terisi (Tanya Jadwal Kosong)</a>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- 🛏️ KAMAR 3: ISIAN                         -->
+      <!-- ========================================== -->
+      <div class="kamar-card">
+        <div class="kamar-img-wrap">
+          <span class="kamar-badge-type">Tipe Isian Lengkap</span>
+          <img src="images/dapur-dalam.jpeg" alt="Foto Kamar 3 Dapur Dalam" class="kamar-img">
+          <span class="badge-status badge-terisi">Terisi</span>
+        </div>
+
+        <div class="kamar-body">
+          <div>
+            <h3 class="kamar-title">Kamar 3 (Isian Lengkap)</h3>
+            <p class="kamar-price">Rp 700.000 <span style="font-size: 0.85rem; font-weight: normal; color: #64748b;">/ bulan</span></p>
+            <ul class="kamar-features">
+              <li>✅ <strong>Kamar Mandi Dalam</strong></li>
+              <li>✅ <strong>Dapur Dalam (Pribadi)</strong></li>
+              <li>✅ <strong>Kasur & Sprei Nyaman</strong></li>
+              <li>✅ <strong>Lemari Pakaian</strong></li>
+              <li>✅ <strong>Meja & Kursi</strong></li>
+              <li>✅ <strong>Kipas Angin</strong></li>
+            </ul>
+          </div>
+          <a href="#booking" class="btn-terisi-info">ℹ️ Terisi (Tanya Jadwal Kosong)</a>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- 🛏️ KAMAR 4: ISIAN                         -->
+      <!-- ========================================== -->
+      <div class="kamar-card">
+        <div class="kamar-img-wrap">
+          <span class="kamar-badge-type">Tipe Isian Lengkap</span>
+          <img src="images/interior-kamar.jpeg" alt="Foto Kamar 4 Isian" class="kamar-img">
+          <span class="badge-status badge-terisi">Terisi</span>
+        </div>
+
+        <div class="kamar-body">
+          <div>
+            <h3 class="kamar-title">Kamar 4 (Isian Lengkap)</h3>
+            <p class="kamar-price">Rp 700.000 <span style="font-size: 0.85rem; font-weight: normal; color: #64748b;">/ bulan</span></p>
+            <ul class="kamar-features">
+              <li>✅ <strong>Kamar Mandi Dalam</strong></li>
+              <li>✅ <strong>Dapur Dalam (Pribadi)</strong></li>
+              <li>✅ <strong>Kasur & Sprei Nyaman</strong></li>
+              <li>✅ <strong>Lemari Pakaian</strong></li>
+              <li>✅ <strong>Meja & Kursi</strong></li>
+              <li>✅ <strong>Kipas Angin</strong></li>
+            </ul>
+          </div>
+          <a href="#booking" class="btn-terisi-info">ℹ️ Terisi (Tanya Jadwal Kosong)</a>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- 🛏️ KAMAR 5: ISIAN                         -->
+      <!-- ========================================== -->
+      <div class="kamar-card">
+        <div class="kamar-img-wrap">
+          <span class="kamar-badge-type">Tipe Isian Lengkap</span>
+          <img src="images/dapur-dalam.jpeg" alt="Foto Kamar 5 Isian Dapur" class="kamar-img">
+          <span class="badge-status badge-terisi">Terisi</span>
+        </div>
+
+        <div class="kamar-body">
+          <div>
+            <h3 class="kamar-title">Kamar 5 (Isian Lengkap)</h3>
+            <p class="kamar-price">Rp 700.000 <span style="font-size: 0.85rem; font-weight: normal; color: #64748b;">/ bulan</span></p>
+            <ul class="kamar-features">
+              <li>✅ <strong>Kamar Mandi Dalam</strong></li>
+              <li>✅ <strong>Dapur Dalam (Pribadi)</strong></li>
+              <li>✅ <strong>Kasur & Sprei Nyaman</strong></li>
+              <li>✅ <strong>Lemari Pakaian</strong></li>
+              <li>✅ <strong>Meja & Kursi</strong></li>
+              <li>✅ <strong>Kipas Angin</strong></li>
+            </ul>
+          </div>
+          <a href="#booking" class="btn-terisi-info">ℹ️ Terisi (Tanya Jadwal Kosong)</a>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- 🛏️ KAMAR 6: ISIAN                         -->
+      <!-- ========================================== -->
+      <div class="kamar-card">
+        <div class="kamar-img-wrap">
+          <span class="kamar-badge-type">Tipe Isian Lengkap</span>
+          <img src="images/kamar-mandi.jpeg" alt="Foto Kamar 6 Kamar Mandi" class="kamar-img">
+          <span class="badge-status badge-terisi">Terisi</span>
+        </div>
+
+        <div class="kamar-body">
+          <div>
+            <h3 class="kamar-title">Kamar 6 (Isian Lengkap)</h3>
+            <p class="kamar-price">Rp 700.000 <span style="font-size: 0.85rem; font-weight: normal; color: #64748b;">/ bulan</span></p>
+            <ul class="kamar-features">
+              <li>✅ <strong>Kamar Mandi Dalam</strong></li>
+              <li>✅ <strong>Dapur Dalam (Pribadi)</strong></li>
+              <li>✅ <strong>Kasur & Sprei Nyaman</strong></li>
+              <li>✅ <strong>Lemari Pakaian</strong></li>
+              <li>✅ <strong>Meja & Kursi</strong></li>
+              <li>✅ <strong>Kipas Angin</strong></li>
+            </ul>
+          </div>
+          <a href="#booking" class="btn-terisi-info">ℹ️ Terisi (Tanya Jadwal Kosong)</a>
         </div>
       </div>
 
@@ -506,32 +800,32 @@
   </section>
 
   <!-- Fasilitas Bersama -->
-  <section style="background-color: #f1f5f9; padding: 3.5rem 0;" id="fasilitas">
+  <section style="background-color: #f1f5f9; padding: 4rem 0;" id="fasilitas">
     <div class="container" style="padding-top: 0; padding-bottom: 0;">
       <div class="section-title">
         <h2>Fasilitas Bersama</h2>
-        <p>Fasilitas lengkap untuk menunjang kenyamanan penghuni</p>
+        <p>Fasilitas pendukung yang disediakan untuk seluruh penghuni DAD Family Kost</p>
       </div>
       <div class="grid-fasilitas">
         <div class="fasilitas-card">
           <div class="icon">📶</div>
-          <h4>WiFi Kecepatan Tinggi</h4>
-          <p style="font-size: 0.9rem; color: #64748b; margin-top: 0.3rem;">Koneksi internet stabil 24 jam untuk kerja & tugas.</p>
+          <h4>WiFi</h4>
+          <p style="font-size: 0.9rem; color: #64748b; margin-top: 0.3rem;">Koneksi internet nirkabel stabil untuk menunjang aktivitas dan pekerjaan sehari-hari.</p>
         </div>
         <div class="fasilitas-card">
           <div class="icon">🛵</div>
-          <h4>Area Parkir Aman</h4>
-          <p style="font-size: 0.9rem; color: #64748b; margin-top: 0.3rem;">Parkir motor dan sepeda di dalam pagar berpagar kunci.</p>
-        </div>
-        <div class="fasilitas-card">
-          <div class="icon">🍳</div>
-          <h4>Dapur Bersama</h4>
-          <p style="font-size: 0.9rem; color: #64748b; margin-top: 0.3rem;">Dilengkapi kompor gas, wastafel cuci piring, dan dispenser air.</p>
+          <h4>Parkir Motor</h4>
+          <p style="font-size: 0.9rem; color: #64748b; margin-top: 0.3rem;">Area parkir khusus sepeda motor yang aman dan terlindung di dalam area kost.</p>
         </div>
         <div class="fasilitas-card">
           <div class="icon">🧺</div>
-          <h4>Area Jemuran Luas</h4>
-          <p style="font-size: 0.9rem; color: #64748b; margin-top: 0.3rem;">Tempat mencuci dan menjemur pakaian beratap transparan.</p>
+          <h4>Jemuran Luas</h4>
+          <p style="font-size: 0.9rem; color: #64748b; margin-top: 0.3rem;">Tempat menjemur pakaian yang lapang dengan pencahayaan matahari yang cukup.</p>
+        </div>
+        <div class="fasilitas-card">
+          <div class="icon">💧</div>
+          <h4>Air Bersih & Lancar</h4>
+          <p style="font-size: 0.9rem; color: #64748b; margin-top: 0.3rem;">Pasokan air bersih berkualitas yang mengalir lancar 24 jam untuk kebutuhan kamar mandi & dapur.</p>
         </div>
       </div>
     </div>
@@ -540,14 +834,16 @@
   <!-- Form Pemesanan & Lokasi -->
   <section class="container" id="booking">
     <div class="section-title">
-      <h2>Pemesanan & Lokasi</h2>
-      <p>Isi formulir untuk pemesanan atau kunjungan langsung</p>
+      <h2>Pemesanan & Lokasi Kost</h2>
+      <p>Hubungi pemilik untuk informasi kamar, survey lokasi, atau pemesanan</p>
     </div>
 
     <div class="contact-box" id="lokasi">
       <!-- Form WhatsApp -->
       <div>
-        <h3 style="margin-bottom: 1.2rem; color: var(--primary);">Formulir Booking Kamar</h3>
+        <h3 style="margin-bottom: 0.8rem; color: var(--primary);">Formulir Tanya / Pesan Kamar</h3>
+        <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 1.3rem;">Pesan akan langsung terhubung ke nomor WhatsApp Bpk. Sutrisno (Pemilik).</p>
+        
         <form onsubmit="handleBooking(event)">
           <div class="form-group">
             <label for="nama">Nama Lengkap</label>
@@ -558,80 +854,105 @@
             <input type="tel" id="hp" placeholder="Contoh: 081234567890" required>
           </div>
           <div class="form-group">
-            <label for="tipe">Pilihan Kamar</label>
-            <!-- 💡 UBAH PILIHAN OPSI KAMAR & HARGA DI SINI -->
+            <label for="tipe">Pilihan Kamar yang Ditanyakan</label>
             <select id="tipe" required>
-              <option value="Kamar Tipe A (Standar) - Rp 800.000">Kamar Tipe A - Rp 800.000/bln (Tersedia)</option>
-              <option value="Kamar Tipe B (KM Dalam) - Rp 1.100.000">Kamar Tipe B - Rp 1.100.000/bln (Tersedia)</option>
+              <option value="Kamar 1 (Kosongan - Rp 600.000)">Kamar 1 (Kosongan) - Rp 600.000/bln</option>
+              <option value="Kamar 2 (Isian - Rp 700.000)">Kamar 2 (Isian Lengkap) - Rp 700.000/bln</option>
+              <option value="Kamar 3 (Isian - Rp 700.000)">Kamar 3 (Isian Lengkap) - Rp 700.000/bln</option>
+              <option value="Kamar 4 (Isian - Rp 700.000)">Kamar 4 (Isian Lengkap) - Rp 700.000/bln</option>
+              <option value="Kamar 5 (Isian - Rp 700.000)">Kamar 5 (Isian Lengkap) - Rp 700.000/bln</option>
+              <option value="Kamar 6 (Isian - Rp 700.000)">Kamar 6 (Isian Lengkap) - Rp 700.000/bln</option>
+              <option value="Informasi Umum Ketersediaan Kamar">Informasi Ketersediaan Kamar Terdekat (Waiting List)</option>
             </select>
           </div>
           <div class="form-group">
-            <label for="tanggal">Rencana Masuk (Check-in)</label>
-            <input type="date" id="tanggal" required>
+            <label for="tanggal">Rencana Masuk (Perkiraan Tanggal)</label>
+            <input type="date" id="tanggal">
           </div>
           <div class="form-group">
             <label for="catatan">Catatan / Pertanyaan Tambahan</label>
-            <textarea id="catatan" rows="3" placeholder="Tuliskan jika ada pertanyaan atau jadwal survey lokasi..."></textarea>
+            <textarea id="catatan" rows="3" placeholder="Tuliskan pertanyaan Anda atau jadwal jika ingin survey lokasi langsung..."></textarea>
           </div>
           <button type="submit" class="btn-submit">
-            💬 Kirim Pemesanan via WhatsApp
+            💬 Hubungi Bpk. Sutrisno via WhatsApp
           </button>
         </form>
       </div>
 
       <!-- Info Kontak & Maps -->
       <div>
-        <h3 style="margin-bottom: 1.2rem; color: var(--primary);">Lokasi & Kontak Pengelola</h3>
-        <p><strong>Pemilik / Pengelola:</strong> Bpk. Sutrisno</p>
-        
-        <!-- 💡 UBAH ALAMAT LENGKAP KOS DI SINI -->
-        <p><strong>Alamat:</strong> Jl. Contoh Alamat Kos Dad Family No. 123, Dekat Kampus</p>
-        
-        <!-- 💡 UBAH TEKS NOMOR TELEPON TAMPILAN DI SINI -->
-        <p><strong>Nomor WhatsApp:</strong> 0812-3456-7890</p>
-        
-        <p style="margin-top: 1rem; margin-bottom: 0.3rem;"><strong>Peta Google Maps:</strong></p>
-        
-        <!-- ======================================================= -->
-        <!-- 📍 PENGATURAN GOOGLE MAPS                               -->
-        <!-- Ganti iframe di bawah dengan iframe dari Google Maps:   -->
-        <!-- Buka Google Maps -> Cari Lokasi -> Share -> Embed Map   -->
-        <!-- ======================================================= -->
+        <h3 style="margin-bottom: 0.8rem; color: var(--primary);">Informasi Kontak & Peta</h3>
+        <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 1.2rem;">Detail kontak resmi pemilik dan titik lokasi Google Maps.</p>
+
+        <div class="contact-info-list">
+          <div class="contact-item">
+            <span class="contact-item-icon">👤</span>
+            <div>
+              <strong>Pemilik Kost:</strong><br>
+              Bpk. Sutrisno
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <span class="contact-item-icon">📞</span>
+            <div>
+              <strong>WhatsApp / Telepon:</strong><br>
+              <a href="https://wa.me/6282313736013" target="_blank" style="color: var(--primary); font-weight: 700; text-decoration: none;">0823-1373-6013</a>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <span class="contact-item-icon">📍</span>
+            <div>
+              <strong>Alamat Lengkap:</strong><br>
+              Kabongan, Susukan, Kec. Comal, Kabupaten Pemalang, Jawa Tengah 52363
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 0.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <a href="https://wa.me/6282313736013?text=Halo%20Pak%20Sutrisno,%20saya%20ingin%20tanya%20informasi%20DAD%20Family%20Kost" target="_blank" class="btn-wa-direct">
+            💬 Chat WhatsApp
+          </a>
+          <a href="https://maps.app.goo.gl/PFQPduq3bnZ3mbhQ6?g_st=aw" target="_blank" class="btn-maps">
+            🗺️ Buka di Google Maps
+          </a>
+        </div>
+
+        <!-- Peta Interaktif -->
         <div class="map-container">
           <iframe 
-            src="https://maps.google.com/maps?q=universitas&t=&z=14&ie=UTF8&iwloc=&output=embed" 
+            src="https://maps.google.com/maps?q=Kabongan,+Susukan,+Comal,+Pemalang,+Jawa+Tengah&t=&z=15&ie=UTF8&iwloc=&output=embed" 
             allowfullscreen="" 
             loading="lazy">
           </iframe>
         </div>
+        <small style="color: #64748b; font-size: 0.82rem;">Klik tombol <strong>"Buka di Google Maps"</strong> untuk petunjuk arah langsung di smartphone Anda.</small>
       </div>
     </div>
   </section>
 
   <!-- Footer -->
   <footer>
-    <p>&copy; 2026 Kos Dad Family Kos. All Rights Reserved.</p>
-    <p style="margin-top: 0.3rem;">Project Manager: Ellisah Nur Awaliyah | Manajemen Proyek</p>
+    <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">🏠 DAD Family Kost</h3>
+    <p>Hunian Nyaman Serba Dekat — Kabongan, Susukan, Comal, Pemalang, Jawa Tengah</p>
+    <p style="margin-top: 0.5rem; opacity: 0.6; font-size: 0.82rem;">&copy; 2026 DAD Family Kost. All Rights Reserved. | Pemilik: Bpk. Sutrisno | Manajemen Proyek</p>
   </footer>
 
-  <!-- ========================================================= -->
-  <!-- 📞 PENGATURAN NOMOR TUJUAN WHATSAPP                       -->
-  <!-- ========================================================= -->
+  <!-- Script Penanganan WhatsApp Otomatis -->
   <script>
     function handleBooking(e) {
       e.preventDefault();
       const nama = document.getElementById('nama').value;
       const hp = document.getElementById('hp').value;
       const tipe = document.getElementById('tipe').value;
-      const tanggal = document.getElementById('tanggal').value;
+      const tanggal = document.getElementById('tanggal').value || 'Menyesuaikan';
       const catatan = document.getElementById('catatan').value;
 
-      const pesan = `Halo Pengelola Dad Family Kos,%0A%0ASaya ingin memesan/menanyakan kamar kos:%0A- *Nama:* ${encodeURIComponent(nama)}%0A- *No. WhatsApp:* ${encodeURIComponent(hp)}%0A- *Pilihan Kamar:* ${encodeURIComponent(tipe)}%0A- *Rencana Masuk:* ${encodeURIComponent(tanggal)}%0A- *Catatan:* ${encodeURIComponent(catatan || '-')}%0A%0AApakah kamar tersebut masih tersedia? Terima kasih!`;
+      const pesan = `Halo Pak Sutrisno (DAD Family Kost),%0A%0ASaya ingin menanyakan informasi kamar kost:%0A- *Nama:* ${encodeURIComponent(nama)}%0A- *No. WhatsApp:* ${encodeURIComponent(hp)}%0A- *Pilihan Kamar:* ${encodeURIComponent(tipe)}%0A- *Rencana Masuk:* ${encodeURIComponent(tanggal)}%0A- *Catatan / Pertanyaan:* ${encodeURIComponent(catatan || '-')}%0A%0AApakah ada informasi ketersediaan kamar dalam waktu dekat? Terima kasih!`;
       
-      // 💡 GANTI NOMOR WHATSAPP DI BAWAH INI:
-      // Gunakan format internasional (awali dengan 62, jangan pakai 0 atau tanda +)
-      // Contoh nomor 081234567890 diubah menjadi "6281234567890"
-      const waNumber = "6281234567890"; 
+      // Nomor WhatsApp Bpk. Sutrisno: 082313736013 -> format 6282313736013
+      const waNumber = "6282313736013"; 
 
       window.open(`https://wa.me/${waNumber}?text=${pesan}`, '_blank');
     }
