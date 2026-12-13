@@ -1,4 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "rm -rf dist && mkdir -p dist/public && cp index.html room.html login.html owner.html tenant.html dist/ && cp -r images dist/ && cp -r public/assets dist/public/",
+  "outputDirectory": "dist",
   "cleanUrls": true
 }

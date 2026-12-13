@@ -6,8 +6,9 @@ __pycache__/
 config.json
 dad_family_kost.db
 
-# Vercel local state
+# Vercel local state & build output
 .vercel/
+dist/
 
 # File mentah berukuran besar / duplikat (versi web sudah ada di images/ dan public/assets/)
 *.MOV
