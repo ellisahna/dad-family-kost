@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail & Video Kamar - DAD Family Kost</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-brown: #543824;
+      --dark-brown: #362214;
+      --medium-brown: #755238;
+      --caramel-accent: #b88354;
+      --cream-bg: #fcf9f5;
+      --cream-surface: #f4ecdf;
+      --cream-card: #fdfaf6;
+      --white: #ffffff;
+      --border-soft: #e8ded2;
+      --border-warm: #dbcdbd;
+      --text-main: #2b1f17;
+      --text-muted: #6e5d50;
+      --badge-terisi: #9e3d31;
+      --badge-dipesan: #b7791f;
+      --badge-tersedia: #2d6647;
+      --shadow-md: 0 8px 24px -4px rgba(54, 34, 20, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--cream-bg);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.65;
+    }
+
+    header {
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border-soft);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary-brown);
+      text-decoration: none;
+    }
+
+    .back-link {
+      text-decoration: none;
+      background: var(--cream-surface);
+      color: var(--primary-brown);
+      padding: 0.55rem 1rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 1px solid var(--border-warm);
+    }
+
+    .back-link:hover { background: #eadbc8; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    .breadcrumb {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 1.4rem;
+    }
+
+    .breadcrumb a { color: var(--primary-brown); font-weight: 600; text-decoration: none; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 2.2rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 20px;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    /* Pemutar Video Utama */
+    .video-stage {
+      position: relative;
+      background: #23170e;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: #1b120b;
+    }
+
+    .video-fallback {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #362214 0%, #543824 100%);
+      color: var(--cream-surface);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.8rem;
+      gap: 0.7rem;
+    }
+
+    .video-fallback.visible {
+      display: flex;
+    }
+
+    .video-fallback code {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fde047;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
+    .video-toolbar {
+      padding: 1rem 1.5rem;
+      background: var(--cream-card);
+      border-top: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .btn-play-ctrl {
+      background: var(--primary-brown);
+      color: #fff;
+      border: none;
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .room-content {
+      padding: 1.8rem;
+    }
+
+    .badges-row {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.8rem;
+    }
+
+    .badge {
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .badge-type { background: var(--medium-brown); }
+    .badge-Tersedia { background: var(--badge-tersedia); }
+    .badge-Dipesan { background: var(--badge-dipesan); }
+    .badge-Terisi { background: var(--badge-terisi); }
+
+    h1 {
+      font-size: 1.85rem;
+      color: var(--dark-brown);
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+    }
+
+    .price-line {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary-brown);
+      margin-bottom: 1rem;
+    }
+
+    .price-line span { font-size: 0.92rem; color: var(--text-muted); font-weight: 500; }
+
+    .ruko-parent-box {
+      background: var(--cream-surface);
+      border: 1px solid var(--border-warm);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.3rem;
+      font-size: 0.9rem;
+    }
+
+    .features-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.65rem;
+      margin: 1.2rem 0 1.5rem;
+    }
+
+    .features-list li {
+      background: var(--cream-card);
+      border: 1px solid var(--border-soft);
+      padding: 0.6rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .booking-panel {
+      padding: 1.8rem;
+    }
+
+    .booking-panel h3 {
+      font-size: 1.32rem;
+      color: var(--dark-brown);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 0.35rem; }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 0.72rem 0.95rem;
+      border: 1.5px solid var(--border-warm);
+      border-radius: 10px;
+      background: var(--cream-card);
+      font-family: inherit;
+      font-size: 0.93rem;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: var(--primary-brown);
+      color: #fff;
+      border: none;
+      padding: 0.9rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      margin-bottom: 0.75rem;
+    }
+
+    .btn-submit:hover { background: var(--dark-brown); }
+
+    .btn-tiktok-mini {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      width: 100%;
+      padding: 0.72rem;
+      border-radius: 10px;
+      text-decoration: none;
+      background: var(--cream-surface);
+      color: var(--dark-brown);
+      border: 1px solid var(--border-warm);
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .msg-ok {
+      margin-top: 0.8rem;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      background: #e8f5ee;
+      color: #215739;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="/" class="logo">🏠 DAD Family Kost</a>
+      <a href="/" class="back-link">← Kembali ke Beranda</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="/">Beranda</a> / <span id="crumbType">Detail Unit</span> / <strong id="crumbName">Memuat...</strong>
+    </div>
+
+    <div class="detail-grid">
+      <!-- Kiri: Pemutar Video Utama & Spesifikasi -->
+      <div class="card">
+        <div class="video-stage">
+          <video id="roomVideoPlayer" controls playsinline preload="metadata">
+            Browser Anda tidak mendukung pemutar video HTML5.
+          </video>
+
+          <!-- Fallback jika file .mp4 belum diunggah atau codec gagal dimuat -->
+          <div class="video-fallback" id="videoFallback">
+            <div style="font-size: 2.6rem;">🎬</div>
+            <h3 id="videoFallbackTitle" style="color: #fff;">Video Tour Kamar Belum Diunggah</h3>
+            <p id="videoFallbackDesc" style="font-size: 0.9rem; max-width: 440px; opacity: 0.9;">
+              File video untuk unit ini belum tersedia di server. Owner dapat mengunggah file video ke:
+            </p>
+            <code id="expectedVideoPath">public/assets/videos/review-type-1-lantai-bawah.mp4</code>
+            <a id="fallbackOpenVideoBtn" href="#" target="_blank" style="display:none; margin-top:0.5rem; background:#966844; color:#fff; padding:0.5rem 1rem; border-radius:8px; text-decoration:none; font-weight:700; font-size:0.85rem;">↗ Buka / Unduh Video Langsung</a>
+            <p style="font-size: 0.82rem; opacity: 0.8;">Atau tonton video review di akun TikTok resmi kami.</p>
+          </div>
+        </div>
+
+        <div class="video-toolbar">
+          <div style="display:flex; align-items:center; gap:0.6rem;">
+            <button type="button" class="btn-play-ctrl" id="playPauseBtn" onclick="togglePlayPause()">▶ Play / Pause Video</button>
+            <span id="videoStatusLabel" style="font-size:0.84rem; color:var(--text-muted);">Video Utama Kamar</span>
+          </div>
+          <span style="font-size:0.8rem; color:var(--medium-brown); font-weight:600;">🎥 Format MP4 • Kontrol Aktif</span>
+        </div>
+
+        <div class="room-content">
+          <div class="badges-row">
+            <span class="badge badge-type" id="roomPropBadge">Kost</span>
+            <span class="badge badge-type" id="roomTypeBadge">Tipe</span>
+            <span class="badge" id="roomStatusBadge">Status</span>
+          </div>
+
+          <h1 id="roomTitle">Memuat Data Kamar...</h1>
+          <div class="price-line" id="roomPrice">Rp 0 <span>/ bulan</span></div>
+
+          <div class="ruko-parent-box" id="rukoParentBox" style="display:none;">
+            <strong>🏢 Bagian dari Properti Ruko:</strong> <span id="rukoParentName"></span><br>
+            <span id="rukoParentAddress" style="color: var(--text-muted);"></span>
+          </div>
+
+          <p id="roomDescription" style="color: var(--text-muted); font-size: 0.96rem;"></p>
+
+          <h3 style="margin-top: 1.4rem; color: var(--dark-brown); font-size: 1.08rem;">✨ Fasilitas Unit Ini:</h3>
+          <ul class="features-list" id="roomFeatures"></ul>
+        </div>
+      </div>
+
+      <!-- Kanan: Formulir Booking Unit -->
+      <div class="card booking-panel">
+        <h3>Pesan / Cek Ketersediaan Unit</h3>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.2rem;">
+          Ajukan pemesanan atau jadwal survey langsung ke Bpk. Sutrisno (0823-1373-6013).
+        </p>
+
+        <form onsubmit="submitRoomBooking(event)">
+          <div class="form-group">
+            <label for="custName">Nama Lengkap</label>
+            <input type="text" id="custName" placeholder="Contoh: Siti Aminah" required>
+          </div>
+          <div class="form-group">
+            <label for="custPhone">Nomor WhatsApp</label>
+            <input type="tel" id="custPhone" placeholder="Contoh: 081234567890" required>
+          </div>
+          <div class="form-group">
+            <label for="plannedDate">Rencana Masuk</label>
+            <input type="date" id="plannedDate">
+          </div>
+          <div class="form-group">
+            <label for="custNotes">Catatan / Pertanyaan</label>
+            <textarea id="custNotes" rows="3" placeholder="Tanyakan jadwal kosong atau janjian survey..."></textarea>
+          </div>
+          <button type="submit" class="btn-submit">💬 Pesan / Tanya Unit Ini via WhatsApp</button>
+          <a href="https://www.tiktok.com/@dadfamilykost?_r=1&amp;_t=ZS-9BxE8U5ulUn" id="tiktokDetailBtn" target="_blank" rel="noopener noreferrer" class="btn-tiktok-mini">
+            🎵 Lihat Review Lainnya di TikTok
+          </a>
+          <div class="msg-ok" id="bookingOkMsg"></div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const roomId = Number(params.get("id") || "1");
+    let loadedRoom = null;
+    let ownerWa = "6282313736013";
+
+    function formatRupiah(n) {
+      return "Rp " + Number(n || 0).toLocaleString("id-ID");
+    }
+
+    function showFallback(pathText, fileExists) {
+      document.getElementById("expectedVideoPath").textContent = pathText || "public/assets/videos/review-type-1-lantai-bawah.mp4";
+      const titleEl = document.getElementById("videoFallbackTitle");
+      const descEl = document.getElementById("videoFallbackDesc");
+      const openBtn = document.getElementById("fallbackOpenVideoBtn");
+      if (fileExists) {
+        titleEl.textContent = "Video Gagal Diputar Langsung di Browser";
+        descEl.textContent = "File video tersedia di server, namun browser tidak dapat memutar format/codec ini secara langsung. Gunakan tombol di bawah untuk membuka atau mengunduh:";
+        openBtn.href = pathText;
+        openBtn.style.display = "inline-block";
+        document.getElementById("videoStatusLabel").textContent = "Klik tombol buka/unduh video";
+      } else {
+        titleEl.textContent = "Video Tour Kamar Belum Diunggah";
+        descEl.textContent = "File video untuk unit ini belum tersedia di server. Owner dapat mengunggah file video ke:";
+        openBtn.style.display = "none";
+        document.getElementById("videoStatusLabel").textContent = "Placeholder aktif (video belum diunggah)";
+      }
+      document.getElementById("videoFallback").classList.add("visible");
+    }
+
+    function togglePlayPause() {
+      const video = document.getElementById("roomVideoPlayer");
+      if (!video || document.getElementById("videoFallback").classList.contains("visible")) return;
+      if (video.paused) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    }
+
+    async function loadRoomDetail() {
+      let data = null;
+      try {
+        const res = await fetch(`/api/public/rooms/${roomId}`);
+        if (res.ok) data = await res.json();
+      } catch (e) {}
+
+      if (!data || !data.room) {
+        // Fallback minimal jika dibuka tanpa backend
+        const fallbackMap = {
+          1: { name: "Kamar 1 (Type 1 • Lantai 1 - Kos Kosongan)", room_type: "Kos Kosongan", price: 600000, status: "Terisi", floor: "Lantai 1", features: ["Kamar tanpa furnitur", "Kamar mandi dalam", "Akses tempat dapur"], video_url: "public/assets/videos/review-type-1-lantai-bawah.mp4" },
+          2: { name: "Kamar 2 (Type 1 • Lantai 1 - Kos Isian)", room_type: "Kos Isian", price: 750000, status: "Terisi", floor: "Lantai 1", features: ["Spring bed", "Kipas angin", "Meja dan kursi", "Lemari", "Kamar mandi dalam", "Akses tempat dapur"], video_url: "public/assets/videos/review-type-1-lantai-bawah.mp4" },
+          3: { name: "Kamar 3 (Type 1 • Lantai 1 - Kos Isian)", room_type: "Kos Isian", price: 750000, status: "Terisi", floor: "Lantai 1", features: ["Spring bed", "Kipas angin", "Meja dan kursi", "Lemari", "Kamar mandi dalam", "Akses tempat dapur"], video_url: "public/assets/videos/review-type-1-lantai-bawah.mp4" },
+          4: { name: "Kamar 4 (Type 1 • Lantai 1 - Kos dengan AC)", room_type: "Kos dengan AC", price: 1000000, status: "Tersedia", floor: "Lantai 1", features: ["Fasilitas AC", "Kamar mandi dalam", "Akses tempat dapur"], video_url: "public/assets/videos/review-type-1-lantai-bawah.mp4" },
+          5: { name: "Kamar 5 (Type 2 • Lantai 2 - Kos dengan AC)", room_type: "Kos dengan AC", price: 1000000, status: "Tersedia", floor: "Lantai 2", features: ["Fasilitas AC", "Kamar mandi dalam", "Akses tempat dapur"], video_url: "public/assets/videos/review-type-2-lantai-atas.mp4" },
+          6: { name: "Ruko Unit 1 (Area Usaha + Kamar Dalam)", room_type: "Type Ruko", price: 1200000, status: "Tersedia", floor: "Lantai 1", features: ["Unit nomor 1 merupakan ruko", "Harga sewa Rp1.200.000/bulan", "Area usaha depan & kamar dalam", "Kamar mandi dalam & akses dapur"], video_url: "public/assets/videos/review-type-1-lantai-bawah.mp4" }
+        };
+        const fb = fallbackMap[roomId] || fallbackMap[1];
+        data = {
+          room: {
+            id: roomId,
+            property_type: roomId === 6 ? "ruko" : "kost",
+            name: fb.name,
+            room_type: fb.room_type,
+            price: fb.price,
+            status: fb.status,
+            floor: fb.floor,
+            description: "Hunian nyaman di DAD Family Kost dengan kamar mandi dalam dan akses dapur.",
+            features: fb.features,
+            video_url: fb.video_url,
+            video_exists: true
+          },
+          ruko: null,
+          settings: { tiktok_url: "https://www.tiktok.com/@dadfamilykost?_r=1&_t=ZS-9BxE8U5ulUn", owner_whatsapp: "6282313736013" }
+        };
+      }
+
+      const room = data.room;
+      loadedRoom = room;
+      if (data.settings) {
+        if (data.settings.tiktok_url) document.getElementById("tiktokDetailBtn").href = data.settings.tiktok_url;
+        if (data.settings.owner_whatsapp) ownerWa = data.settings.owner_whatsapp;
+      }
+
+      document.title = `${room.name} - DAD Family Kost`;
+      document.getElementById("crumbType").textContent = room.property_type === "ruko" ? "Unit Ruko" : "Kamar Kost";
+      document.getElementById("crumbName").textContent = room.name;
+
+      document.getElementById("roomPropBadge").textContent =
+        room.property_type === "ruko" ? `🏢 Kamar Ruko (${room.floor || 'Lantai 1'})` : `🏠 Kamar Kost (${room.floor || 'Lantai 1'})`;
+      document.getElementById("roomTypeBadge").textContent = room.room_type;
+      const statusBadge = document.getElementById("roomStatusBadge");
+      statusBadge.textContent = room.status;
+      statusBadge.className = `badge badge-${room.status}`;
+
+      document.getElementById("roomTitle").textContent = room.name;
+      document.getElementById("roomPrice").innerHTML = `${formatRupiah(room.price)} <span>/ bulan</span>`;
+      document.getElementById("roomDescription").textContent = room.description || "Unit nyaman dengan akses strategis di Comal, Pemalang.";
+
+      if (data.ruko) {
+        document.getElementById("rukoParentBox").style.display = "block";
+        document.getElementById("rukoParentName").textContent = `${data.ruko.name} (${data.ruko.floor_info || ''})`;
+        document.getElementById("rukoParentAddress").textContent = `📍 ${data.ruko.address}`;
+      }
+
+      const ul = document.getElementById("roomFeatures");
+      ul.innerHTML = (room.features || []).map(f => `<li>✔ ${f}</li>`).join("");
+
+      // Setup video player (bukan foto sebagai media utama)
+      const video = document.getElementById("roomVideoPlayer");
+      const vUrl = (room.video_url || "").trim();
+
+      if (!vUrl || (room.video_exists === false && !vUrl.startsWith("http"))) {
+        showFallback(vUrl || "public/assets/videos/review-type-1-lantai-bawah.mp4", false);
+      } else {
+        document.getElementById("videoFallback").classList.remove("visible");
+        video.src = vUrl;
+        video.load();
+        video.addEventListener("error", () => showFallback(vUrl, true));
+      }
+    }
+
+    async function submitRoomBooking(e) {
+      e.preventDefault();
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const dateVal = document.getElementById("plannedDate").value || "Menyesuaikan";
+      const notes = document.getElementById("custNotes").value.trim();
+
+      try {
+        const res = await fetch("/api/public/bookings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            room_id: loadedRoom ? loadedRoom.id : roomId,
+            customer_name: name,
+            customer_phone: phone,
+            planned_check_in: dateVal,
+            notes
+          })
+        });
+        if (res.ok) {
+          const ok = document.getElementById("bookingOkMsg");
+          ok.style.display = "block";
+          ok.textContent = "✅ Permintaan dicatat! Mengarahkan ke WhatsApp Pak Sutrisno...";
+        }
+      } catch (err) {}
+
+      const label = loadedRoom ? `${loadedRoom.name} (${formatRupiah(loadedRoom.price)})` : `Unit #${roomId}`;
+      const text = `Halo Pak Sutrisno (DAD Family Kost),%0A%0ASaya tertarik dengan unit:%0A- *Unit:* ${encodeURIComponent(label)}%0A- *Nama:* ${encodeURIComponent(name)}%0A- *No. WhatsApp:* ${encodeURIComponent(phone)}%0A- *Rencana Masuk:* ${encodeURIComponent(dateVal)}%0A- *Catatan:* ${encodeURIComponent(notes || '-')}%0A%0AMohon info ketersediaannya ya Pak. Terima kasih!`;
+      window.open(`https://wa.me/${ownerWa}?text=${text}`, "_blank");
+    }
+
+    window.addEventListener("DOMContentLoaded", loadRoomDetail);
+  </script>
+</body>
+</html>

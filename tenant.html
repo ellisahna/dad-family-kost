@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Penghuni - DAD Family Kost</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-brown: #543824;
+      --dark-brown: #362214;
+      --caramel-accent: #b88354;
+      --cream-bg: #fcf9f5;
+      --cream-surface: #f4ecdf;
+      --cream-card: #fdfaf6;
+      --white: #ffffff;
+      --border-soft: #e8ded2;
+      --border-warm: #dbcdbd;
+      --text-main: #2b1f17;
+      --text-muted: #6e5d50;
+      --success: #2d6647;
+      --warning: #b7791f;
+      --danger: #9e3d31;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--cream-bg);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 1rem 1.5rem;
+    }
+
+    .nav-bar {
+      max-width: 1050px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .logo { font-weight: 800; font-size: 1.2rem; color: var(--primary-brown); text-decoration: none; }
+    .actions { display: flex; gap: 0.6rem; align-items: center; }
+    .btn-link {
+      background: var(--cream-surface);
+      color: var(--primary-brown);
+      text-decoration: none;
+      border: 1px solid var(--border-warm);
+      padding: 0.5rem 0.9rem;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .container { max-width: 1050px; margin: 0 auto; padding: 2.2rem 1.5rem 4rem; }
+
+    .welcome-banner {
+      background: linear-gradient(135deg, #543824, #755238);
+      color: #fff;
+      border-radius: 18px;
+      padding: 1.8rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .h3-banner {
+      background: #fdf6ec;
+      border: 1px solid #faecd8;
+      border-left: 5px solid var(--danger);
+      border-radius: 14px;
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1.6rem;
+      color: #63281f;
+      display: none;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 1.5rem;
+      box-shadow: 0 6px 18px rgba(54, 34, 20, 0.05);
+    }
+
+    .card h2 { font-size: 1.2rem; color: var(--dark-brown); margin-bottom: 1rem; }
+
+    .tenancy-box {
+      background: var(--cream-card);
+      border: 1px solid var(--border-warm);
+      border-radius: 14px;
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .pill-Lunas { background: var(--success); }
+    .pill-Belum { background: var(--danger); }
+    .pill-Menunggu { background: var(--warning); }
+
+    .notif-item {
+      border: 1px solid var(--border-soft);
+      background: var(--cream-card);
+      border-radius: 12px;
+      padding: 0.95rem 1.1rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .notif-item.unread {
+      border-left: 4px solid var(--caramel-accent);
+      background: #fdf6ec;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-bar">
+      <a href="/" class="logo">🏠 DAD Family Kost</a>
+      <div class="actions">
+        <a href="/" class="btn-link">🌐 Beranda</a>
+        <button class="btn-link" onclick="logout()">🚪 Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="welcome-banner">
+      <h1 id="helloName" style="font-size:1.6rem;">Halo, Penghuni!</h1>
+      <p style="opacity:0.9; font-size:0.95rem; margin-top:0.3rem;">
+        Pantau status kamar, tanggal masuk, tanggal jatuh tempo bulanan, serta pengingat tagihan H-3 Anda di sini.
+      </p>
+    </div>
+
+    <div class="h3-banner" id="h3AlertBanner"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>🛏️ Status Hunian & Pembayaran Saya</h2>
+        <div id="tenancyList">Memuat data...</div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+          <h2 style="margin:0;">🔔 Notifikasi & Pengingat</h2>
+          <button class="btn-link" onclick="markRead()" style="font-size:0.78rem; padding:0.35rem 0.7rem;">Tandai Dibaca</button>
+        </div>
+        <div id="notifList">Memuat notifikasi...</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function formatRupiah(num) {
+      return "Rp " + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    async function loadDashboard() {
+      const res = await fetch("/api/tenant/dashboard");
+      if (res.status === 401) {
+        window.location.href = "/login?next=/tenant";
+        return;
+      }
+      const data = await res.json();
+      document.getElementById("helloName").textContent = `Halo, ${data.user.full_name} 👋`;
+
+      const h3Items = data.tenancies.filter(t => t.is_active && t.is_h3_reminder_active);
+      const banner = document.getElementById("h3AlertBanner");
+      if (h3Items.length > 0) {
+        const t = h3Items[0];
+        banner.style.display = "block";
+        banner.innerHTML = `<strong>⏰ Pengingat Pembayaran (H-${Math.max(0, t.days_until_due)}):</strong> Tagihan sewa <strong>${t.room_name}</strong> sebesar <strong>${formatRupiah(t.monthly_rent)}</strong> jatuh tempo pada <strong>${t.next_due_date}</strong>. <a href="https://wa.me/6282313736013" target="_blank" style="color:#543824; font-weight:800;">Konfirmasi ke Pak Sutrisno ➔</a>`;
+      }
+
+      const tBox = document.getElementById("tenancyList");
+      if (data.tenancies.length === 0) {
+        tBox.innerHTML = `<p style="color:var(--text-muted); font-size:0.92rem;">Anda belum memiliki kamar aktif yang tertaut. Silakan hubungi Pak Sutrisno (0823-1373-6013) atau pilih kamar di <a href="/">Beranda</a>.</p>`;
+      } else {
+        tBox.innerHTML = data.tenancies.map(t => {
+          const pillCls = t.payment_status === "Lunas" ? "pill-Lunas" : (t.payment_status === "Belum Bayar" ? "pill-Belum" : "pill-Menunggu");
+          const lokasi = t.ruko_name ? `${t.room_name} (${t.ruko_name})` : t.room_name;
+          return `
+            <div class="tenancy-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                <strong>${lokasi}</strong>
+                <span class="pill ${pillCls}">${t.payment_status}</span>
+              </div>
+              <div style="font-size:0.88rem; color:var(--text-muted);">
+                • Tanggal Masuk: <strong>${t.check_in_date}</strong><br>
+                • Jatuh Tempo Berikutnya: <strong>${t.next_due_date}</strong> (H-${t.days_until_due})<br>
+                • Biaya Sewa: <strong>${formatRupiah(t.monthly_rent)} / bulan</strong>
+              </div>
+              <div style="margin-top:0.8rem;">
+                <a href="/room.html?id=${t.room_id}" class="btn-link" style="display:inline-block; font-size:0.8rem;">🎬 Lihat Video Kamar</a>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const nBox = document.getElementById("notifList");
+      if (data.notifications.length === 0) {
+        nBox.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem;">Belum ada notifikasi pengingat.</p>`;
+      } else {
+        nBox.innerHTML = data.notifications.map(n => `
+          <div class="notif-item ${n.status === 'unread' ? 'unread' : ''}">
+            <div style="font-weight:700; font-size:0.9rem; color:var(--dark-brown);">${n.title}</div>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin:0.3rem 0;">${n.message}</p>
+            <small style="color:#8e7b6d;">${n.created_at} • Status: ${n.status}</small>
+          </div>
+        `).join("");
+      }
+    }
+
+    async function markRead() {
+      await fetch("/api/tenant/notifications/read", { method: "POST", headers: {"Content-Type":"application/json"}, body: "{}" });
+      loadDashboard();
+    }
+
+    async function logout() {
+      await fetch("/api/auth/logout", { method: "POST", headers: {"Content-Type":"application/json"}, body: "{}" });
+      window.location.href = "/login";
+    }
+
+    window.addEventListener("DOMContentLoaded", loadDashboard);
+  </script>
+</body>
+</html>

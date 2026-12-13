@@ -1,0 +1,261 @@
+"""Automated integration tests for DAD Family Kost backend, RBAC, Ruko->Room, and H-3 reminders."""
+
+import datetime
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+from http import cookies
+from types import SimpleNamespace
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from app import KostAppHandler
+from db import add_one_month, compute_next_due_from_checkin, get_connection, init_db
+from notifier import run_h3_reminder_check
+
+
+class InMemoryClient:
+    """Dispatches real HTTP requests directly through KostAppHandler with cookie persistence."""
+
+    def __init__(self, db_path: str) -> None:
+        self.db_path = db_path
+        self.cookies: dict[str, str] = {}
+
+    def request(self, method: str, path: str, body: dict | None = None) -> tuple[int, dict, str]:
+        status, headers, raw = self.request_raw(method, path, body)
+        return status, headers, raw.decode("utf-8", errors="replace")
+
+    def request_raw(self, method: str, path: str, body: dict | None = None) -> tuple[int, dict, bytes]:
+        raw_body = json.dumps(body).encode("utf-8") if body is not None else b""
+        req_headers: dict[str, str] = {}
+        if body is not None:
+            req_headers["Content-Type"] = "application/json"
+            req_headers["Content-Length"] = str(len(raw_body))
+        if self.cookies:
+            req_headers["Cookie"] = "; ".join(f"{k}={v}" for k, v in self.cookies.items())
+
+        rfile = io.BytesIO(raw_body)
+        wfile = io.BytesIO()
+
+        captured = {"status": 200, "headers": []}
+
+        class _TestHandler(KostAppHandler):
+            def __init__(self_inner) -> None:
+                self_inner.server = SimpleNamespace(db_path=self.db_path)
+                self_inner.path = path
+                self_inner.command = method
+                self_inner.headers = req_headers
+                self_inner.rfile = rfile
+                self_inner.wfile = wfile
+                self_inner.request_version = "HTTP/1.1"
+                self_inner.client_address = ("127.0.0.1", 12345)
+
+            def send_response(self_inner, code: int, message: str | None = None) -> None:
+                captured["status"] = code
+
+            def send_header(self_inner, keyword: str, value: str) -> None:
+                captured["headers"].append((keyword, value))
+
+            def end_headers(self_inner) -> None:
+                pass
+
+            def log_message(self_inner, format: str, *args) -> None:
+                pass
+
+        handler = _TestHandler()
+        getattr(handler, f"do_{method}")()
+
+        resp_headers = {}
+        for k, v in captured["headers"]:
+            if k.lower() == "set-cookie":
+                jar = cookies.SimpleCookie()
+                jar.load(v)
+                for name, morsel in jar.items():
+                    if morsel["max-age"] == "0":
+                        self.cookies.pop(name, None)
+                    else:
+                        self.cookies[name] = morsel.value
+            resp_headers[k] = v
+
+        return captured["status"], resp_headers, wfile.getvalue()
+
+
+class DADFamilyKostTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self.db_path = os.path.join(self.tmpdir.name, "test.db")
+        init_db(self.db_path)
+
+    def tearDown(self) -> None:
+        self.tmpdir.cleanup()
+
+    def test_public_catalog_has_kost_and_ruko_relation(self) -> None:
+        client = InMemoryClient(self.db_path)
+        status, _, body = client.request("GET", "/api/public/catalog")
+        self.assertEqual(status, 200)
+        data = json.loads(body)
+        self.assertEqual(len(data["kost_rooms"]), 5)
+        self.assertGreaterEqual(len(data["rukos"]), 1)
+
+        first_ruko = data["rukos"][0]
+        self.assertEqual(len(first_ruko["rooms"]), 1)
+        self.assertEqual(first_ruko["available_rooms"], 1)
+
+        ruko_room_id = first_ruko["rooms"][0]["id"]
+        st2, _, detail_body = client.request("GET", f"/api/public/rooms/{ruko_room_id}")
+        self.assertEqual(st2, 200)
+        detail = json.loads(detail_body)
+        self.assertIsNotNone(detail["ruko"])
+        self.assertEqual(detail["room"]["property_type"], "ruko")
+        self.assertTrue(detail["room"]["video_url"].endswith((".mp4", ".mov")))
+
+    def test_owner_route_protection_and_rbac(self) -> None:
+        # 1. Anonymous user accessing /owner must be redirected to /login
+        anon = InMemoryClient(self.db_path)
+        status, headers, _ = anon.request("GET", "/owner")
+        self.assertEqual(status, 302)
+        self.assertIn("/login", headers.get("Location", ""))
+
+        # 2. Anonymous user accessing /api/owner/overview gets 401
+        st_api_anon, _, _ = anon.request("GET", "/api/owner/overview")
+        self.assertEqual(st_api_anon, 401)
+
+        # 3. Customer ('budi') gets 403 Forbidden on /owner and /api/owner/overview
+        cust = InMemoryClient(self.db_path)
+        st_login, _, _ = cust.request("POST", "/api/auth/login", {"username": "budi", "password": "budi123"})
+        self.assertEqual(st_login, 200)
+
+        st_cust_owner, _, _ = cust.request("GET", "/owner")
+        self.assertEqual(st_cust_owner, 403)
+
+        st_cust_api, _, _ = cust.request("GET", "/api/owner/overview")
+        self.assertEqual(st_cust_api, 403)
+
+        # 4. Owner ('owner') can access /owner and /api/owner/overview and create Ruko + Room
+        owner = InMemoryClient(self.db_path)
+        st_own_login, _, _ = owner.request(
+            "POST", "/api/auth/login", {"username": "owner", "password": "owner123"}
+        )
+        self.assertEqual(st_own_login, 200)
+
+        st_own_page, _, html = owner.request("GET", "/owner")
+        self.assertEqual(st_own_page, 200)
+        self.assertIn("Dashboard Khusus Owner", html)
+
+        st_own_api, _, overview_json = owner.request("GET", "/api/owner/overview")
+        self.assertEqual(st_own_api, 200)
+        overview = json.loads(overview_json)
+        self.assertGreaterEqual(overview["stats"]["h3_alerts"], 1)
+
+        # Owner creates a new Ruko and a new room inside it
+        st_rk, _, rk_resp = owner.request(
+            "POST",
+            "/api/owner/rukos",
+            {"name": "Ruko Baru Comal", "address": "Jl. Ahmad Yani No. 8", "floor_info": "2 Lantai"},
+        )
+        self.assertEqual(st_rk, 201)
+        new_ruko_id = json.loads(rk_resp)["id"]
+
+        st_rm, _, rm_resp = owner.request(
+            "POST",
+            "/api/owner/rooms",
+            {
+                "property_type": "ruko",
+                "ruko_id": new_ruko_id,
+                "name": "Ruko Baru Kamar 1",
+                "room_type": "Isian AC",
+                "price": 1000000,
+                "status": "Tersedia",
+                "video_url": "public/assets/videos/ruko-2-kamar-1.mp4",
+            },
+        )
+        self.assertEqual(st_rm, 201)
+
+    def test_monthly_due_date_and_h3_reminder_scheduler(self) -> None:
+        self.assertEqual(add_one_month(datetime.date(2026, 1, 31)), datetime.date(2026, 2, 28))
+        self.assertEqual(compute_next_due_from_checkin("2026-12-05"), "2027-01-05")
+
+        summary1 = run_h3_reminder_check(self.db_path)
+        self.assertEqual(summary1["reminders_triggered"], 1)
+        self.assertEqual(summary1["details"][0]["reminder_type"], "H-3")
+
+        summary2 = run_h3_reminder_check(self.db_path)
+        self.assertEqual(summary2["reminders_triggered"], 0)
+        self.assertEqual(summary2["skipped_already_notified"], 1)
+
+        conn = get_connection(self.db_path)
+        try:
+            channels = [
+                r["channel"]
+                for r in conn.execute("SELECT channel FROM notifications ORDER BY id ASC").fetchall()
+            ]
+            self.assertEqual(channels, ["in_app", "whatsapp"])
+        finally:
+            conn.close()
+
+        # If Fonnte becomes configured later, running check again retries simulated WhatsApp
+        from unittest.mock import patch
+        with patch("notifier.send_fonnte_whatsapp", return_value=("sent", '{"status":true}')):
+            summary3 = run_h3_reminder_check(
+                self.db_path,
+                config_override={
+                    "fonnte": {"enabled": True, "api_token": "dummy-token"},
+                    "reminder": {"days_before_due": 3},
+                },
+            )
+            self.assertEqual(summary3["reminders_triggered"], 1)
+            self.assertTrue(summary3["details"][0]["retried"])
+
+        conn = get_connection(self.db_path)
+        try:
+            wa_status = conn.execute(
+                "SELECT status FROM notifications WHERE channel = 'whatsapp' ORDER BY id DESC LIMIT 1"
+            ).fetchone()["status"]
+            self.assertEqual(wa_status, "sent")
+        finally:
+            conn.close()
+
+    def test_booking_submission_persists_to_db(self) -> None:
+        client = InMemoryClient(self.db_path)
+        status, _, body = client.request(
+            "POST",
+            "/api/public/bookings",
+            {
+                "room_id": 6,
+                "customer_name": "Siti Rahma",
+                "customer_phone": "085612345678",
+                "planned_check_in": "2026-12-15",
+                "notes": "Mau survey ruko unit 1",
+            },
+        )
+        self.assertEqual(status, 201)
+        resp = json.loads(body)
+        self.assertTrue(resp["ok"])
+        self.assertIn("Ruko Unit 1", resp["room_name"])
+
+    def test_welcome_audio_asset_served(self) -> None:
+        client = InMemoryClient(self.db_path)
+        status, headers, raw = client.request_raw("GET", "/public/assets/audio/selamat-datang.mp3")
+        self.assertEqual(status, 200)
+        self.assertEqual(headers.get("Content-Type"), "audio/mpeg")
+        self.assertGreater(len(raw), 100000)
+
+    def test_facility_review_videos_served_with_range(self) -> None:
+        client = InMemoryClient(self.db_path)
+        for path in (
+            "/public/assets/videos/review-type-1-lantai-bawah.mp4",
+            "/public/assets/videos/review-type-2-lantai-atas.mp4",
+            "/public/assets/videos/review-type-1-lantai-bawah.mov",
+            "/public/assets/videos/review-type-2-lantai-atas.mov",
+        ):
+            status, headers, raw = client.request_raw("GET", path)
+            self.assertEqual(status, 200)
+            self.assertEqual(headers.get("Content-Type"), "video/mp4")
+            self.assertGreater(len(raw), 1_000_000)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

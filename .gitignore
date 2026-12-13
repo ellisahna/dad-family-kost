@@ -1,0 +1,19 @@
+# Python & cache
+__pycache__/
+*.py[cod]
+
+# Konfigurasi rahasia & database lokal
+config.json
+dad_family_kost.db
+
+# Vercel local state
+.vercel/
+
+# File mentah berukuran besar / duplikat (versi web sudah ada di images/ dan public/assets/)
+*.MOV
+*.mov
+Gambar pintu no *.jpeg
+gambar denah.jpeg
+gambar *.jpeg
+audio selamat datang .mpeg
+TUGAS.3_CONTOH_PROJECT SCHEDULE.pdf

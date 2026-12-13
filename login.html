@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk & Daftar - DAD Family Kost</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-brown: #543824;
+      --dark-brown: #362214;
+      --caramel-accent: #b88354;
+      --cream-bg: #fcf9f5;
+      --cream-surface: #f4ecdf;
+      --cream-card: #fdfaf6;
+      --white: #ffffff;
+      --border-soft: #e8ded2;
+      --border-warm: #dbcdbd;
+      --text-main: #2b1f17;
+      --text-muted: #6e5d50;
+      --danger: #9e3d31;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top right, #f2e5d5 0%, #fcf9f5 70%);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 450px;
+      background: var(--white);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 2.2rem;
+      box-shadow: 0 14px 36px rgba(54, 34, 20, 0.1);
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .brand a {
+      text-decoration: none;
+      color: var(--primary-brown);
+      font-weight: 800;
+      font-size: 1.4rem;
+    }
+
+    .brand p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--cream-surface);
+      padding: 0.3rem;
+      border-radius: 12px;
+      margin-bottom: 1.4rem;
+      border: 1px solid var(--border-soft);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 0.65rem;
+      border-radius: 9px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--white);
+      color: var(--primary-brown);
+      box-shadow: 0 2px 6px rgba(54, 34, 20, 0.08);
+    }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.86rem; font-weight: 700; margin-bottom: 0.35rem; }
+    .form-group input {
+      width: 100%;
+      padding: 0.78rem 1rem;
+      border: 1.5px solid var(--border-warm);
+      border-radius: 10px;
+      background: var(--cream-card);
+      font-family: inherit;
+      font-size: 0.94rem;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--caramel-accent);
+      background: var(--white);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary-brown);
+      color: var(--white);
+      border: none;
+      padding: 0.88rem;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      margin-top: 0.3rem;
+    }
+
+    .btn-primary:hover { background: var(--dark-brown); }
+
+    .alert-error {
+      background: #fbeae8;
+      color: var(--danger);
+      border: 1px solid #ecc6c1;
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .demo-box {
+      margin-top: 1.3rem;
+      background: var(--cream-card);
+      border: 1px dashed var(--border-warm);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .back-home {
+      display: block;
+      text-align: center;
+      margin-top: 1.1rem;
+      font-size: 0.88rem;
+      color: var(--primary-brown);
+      font-weight: 700;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-card">
+    <div class="brand">
+      <a href="/">🏠 DAD Family Kost</a>
+      <p>Portal Autentikasi Owner & Penghuni / Pelanggan</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabLoginBtn" onclick="switchTab('login')">Masuk (Login)</button>
+      <button class="tab-btn" id="tabRegBtn" onclick="switchTab('register')">Daftar Penghuni</button>
+    </div>
+
+    <div class="alert-error" id="authError"></div>
+
+    <!-- Form Login -->
+    <form id="loginForm" onsubmit="submitLogin(event)">
+      <div class="form-group">
+        <label for="loginUser">Username atau Email</label>
+        <input type="text" id="loginUser" placeholder="owner atau budi" required>
+      </div>
+      <div class="form-group">
+        <label for="loginPass">Kata Sandi</label>
+        <input type="password" id="loginPass" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn-primary">🔐 Masuk ke Dashboard</button>
+    </form>
+
+    <!-- Form Register Customer -->
+    <form id="registerForm" style="display:none;" onsubmit="submitRegister(event)">
+      <div class="form-group">
+        <label for="regName">Nama Lengkap</label>
+        <input type="text" id="regName" placeholder="Nama lengkap Anda" required>
+      </div>
+      <div class="form-group">
+        <label for="regUsername">Username</label>
+        <input type="text" id="regUsername" placeholder="tanpa spasi, misal: andi2026" required>
+      </div>
+      <div class="form-group">
+        <label for="regPhone">Nomor WhatsApp</label>
+        <input type="tel" id="regPhone" placeholder="081234567890" required>
+      </div>
+      <div class="form-group">
+        <label for="regEmail">Email (Opsional, untuk notifikasi)</label>
+        <input type="email" id="regEmail" placeholder="email@contoh.com">
+      </div>
+      <div class="form-group">
+        <label for="regPass">Kata Sandi (min. 4 karakter)</label>
+        <input type="password" id="regPass" minlength="4" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn-primary">✨ Daftar Akun Pelanggan</button>
+    </form>
+
+    <div class="demo-box">
+      <strong>Akun Demo Siap Uji:</strong><br>
+      • <strong>Owner (Bpk. Sutrisno):</strong> <code>owner</code> / <code>owner123</code><br>
+      • <strong>Penghuni (Budi Santoso):</strong> <code>budi</code> / <code>budi123</code>
+    </div>
+
+    <a href="/" class="back-home">← Kembali ke Halaman Utama</a>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const nextUrl = urlParams.get("next");
+
+    function switchTab(mode) {
+      document.getElementById("authError").style.display = "none";
+      if (mode === "login") {
+        document.getElementById("loginForm").style.display = "block";
+        document.getElementById("registerForm").style.display = "none";
+        document.getElementById("tabLoginBtn").classList.add("active");
+        document.getElementById("tabRegBtn").classList.remove("active");
+      } else {
+        document.getElementById("loginForm").style.display = "none";
+        document.getElementById("registerForm").style.display = "block";
+        document.getElementById("tabLoginBtn").classList.remove("active");
+        document.getElementById("tabRegBtn").classList.add("active");
+      }
+    }
+
+    function showErr(msg) {
+      const el = document.getElementById("authError");
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+
+    async function submitLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById("loginUser").value.trim();
+      const password = document.getElementById("loginPass").value;
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showErr(data.error || "Login gagal.");
+          return;
+        }
+        if (nextUrl && (data.user.role === "owner" || !nextUrl.startsWith("/owner"))) {
+          window.location.href = nextUrl;
+        } else {
+          window.location.href = data.redirect || "/";
+        }
+      } catch (err) {
+        showErr("Gagal menghubungi server. Pastikan server dijalankan dengan: python app.py");
+      }
+    }
+
+    async function submitRegister(e) {
+      e.preventDefault();
+      try {
+        const res = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            full_name: document.getElementById("regName").value.trim(),
+            username: document.getElementById("regUsername").value.trim(),
+            phone: document.getElementById("regPhone").value.trim(),
+            email: document.getElementById("regEmail").value.trim(),
+            password: document.getElementById("regPass").value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showErr(data.error || "Registrasi gagal.");
+          return;
+        }
+        window.location.href = data.redirect || "/tenant";
+      } catch (err) {
+        showErr("Gagal menghubungi server. Pastikan server dijalankan dengan: python app.py");
+      }
+    }
+  </script>
+</body>
+</html>

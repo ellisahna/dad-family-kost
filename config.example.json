@@ -1,0 +1,14 @@
+{
+  "app_name": "DAD Family Kost",
+  "owner_whatsapp": "6282313736013",
+  "tiktok_url": "https://www.tiktok.com/@dadfamilykost?_r=1&_t=ZS-9BxE8U5ulUn",
+  "fonnte": {
+    "enabled": false,
+    "api_url": "https://api.fonnte.com/send",
+    "api_token": "ISI_TOKEN_FONNTE_ANDA_DI_SINI"
+  },
+  "reminder": {
+    "days_before_due": 3,
+    "check_interval_seconds": 3600
+  }
+}

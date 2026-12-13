@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Khusus Owner - DAD Family Kost</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-brown: #543824;
+      --dark-brown: #362214;
+      --medium-brown: #755238;
+      --caramel-accent: #b88354;
+      --cream-bg: #fcf9f5;
+      --cream-surface: #f4ecdf;
+      --cream-card: #fdfaf6;
+      --white: #ffffff;
+      --border-soft: #e8ded2;
+      --border-warm: #dbcdbd;
+      --text-main: #2b1f17;
+      --text-muted: #6e5d50;
+      --success: #2d6647;
+      --warning: #b7791f;
+      --danger: #9e3d31;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--cream-bg);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.55;
+    }
+
+    header {
+      background: var(--dark-brown);
+      color: var(--white);
+      padding: 1rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+    }
+
+    .top-bar {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand { font-weight: 800; font-size: 1.2rem; display: flex; align-items: center; gap: 0.6rem; }
+    .role-pill {
+      background: var(--caramel-accent);
+      color: var(--dark-brown);
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .top-actions { display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap; }
+    .btn-top {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.48rem 0.9rem;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-top:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 1.15rem 1.3rem;
+      box-shadow: 0 4px 12px rgba(54, 34, 20, 0.04);
+    }
+
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+    .stat-val { font-size: 1.75rem; font-weight: 800; color: var(--primary-brown); margin-top: 0.2rem; }
+    .stat-card.alert { background: #fdf6ec; border-color: var(--caramel-accent); }
+    .stat-card.alert .stat-val { color: var(--danger); }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.6rem;
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 0.9rem;
+    }
+
+    .tab-btn {
+      background: var(--white);
+      border: 1.5px solid var(--border-warm);
+      color: var(--text-muted);
+      padding: 0.6rem 1.1rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary-brown);
+      color: #fff;
+      border-color: var(--primary-brown);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 1.6rem;
+      margin-bottom: 1.6rem;
+      box-shadow: 0 6px 18px rgba(54, 34, 20, 0.05);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .card-header h2 { font-size: 1.25rem; color: var(--dark-brown); font-weight: 800; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.95rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 0.3rem; color: var(--text-main); }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1.5px solid var(--border-warm);
+      border-radius: 9px;
+      background: var(--cream-card);
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+
+    .btn {
+      background: var(--primary-brown);
+      color: #fff;
+      border: none;
+      padding: 0.65rem 1.1rem;
+      border-radius: 9px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--dark-brown); }
+    .btn-sm { padding: 0.42rem 0.72rem; font-size: 0.78rem; border-radius: 7px; }
+    .btn-success { background: var(--success); }
+    .btn-danger { background: var(--danger); }
+    .btn-secondary { background: var(--cream-surface); color: var(--primary-brown); border: 1px solid var(--border-warm); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .table-wrap { overflow-x: auto; }
+    th, td {
+      padding: 0.78rem 0.7rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+    th {
+      background: var(--cream-card);
+      color: var(--dark-brown);
+      font-weight: 800;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .pill-Tersedia, .pill-Lunas, .pill-sent, .pill-Disetujui { background: var(--success); }
+    .pill-Dipesan, .pill-Menunggu, .pill-Diproses, .pill-simulated { background: var(--warning); }
+    .pill-Terisi, .pill-Belum, .pill-Ditolak, .pill-failed { background: var(--danger); }
+    .pill-unread { background: var(--primary-brown); }
+    .pill-read { background: #8e7b6d; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--dark-brown);
+      color: #fff;
+      padding: 0.85rem 1.2rem;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: none;
+      z-index: 999;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div class="brand">
+        🏠 DAD Family Kost
+        <span class="role-pill">Owner Panel</span>
+      </div>
+      <div class="top-actions">
+        <span id="ownerNameBadge" style="font-size:0.86rem; opacity:0.9;">Memuat...</span>
+        <a href="/" class="btn-top">🌐 Lihat Website</a>
+        <button class="btn-top" onclick="logout()">🚪 Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Ringkasan Statistik -->
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card"><div class="stat-label">Kamar Kost</div><div class="stat-val" id="stKost">-</div></div>
+      <div class="stat-card"><div class="stat-label">Properti Ruko</div><div class="stat-val" id="stRuko">-</div></div>
+      <div class="stat-card"><div class="stat-label">Kamar Ruko</div><div class="stat-val" id="stRukoRooms">-</div></div>
+      <div class="stat-card"><div class="stat-label">Unit Tersedia</div><div class="stat-val" id="stAvail">-</div></div>
+      <div class="stat-card"><div class="stat-label">Penghuni Aktif</div><div class="stat-val" id="stTenants">-</div></div>
+      <div class="stat-card alert"><div class="stat-label">Pengingat H-3 Aktif</div><div class="stat-val" id="stH3">-</div></div>
+    </div>
+
+    <!-- Tab Navigasi -->
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="openPanel('penghuni', this)">👥 Penghuni & Pengingat H-3</button>
+      <button class="tab-btn" onclick="openPanel('kamar', this)">🛏️ Kelola Kamar & Video</button>
+      <button class="tab-btn" onclick="openPanel('ruko', this)">🏢 Kelola Ruko</button>
+      <button class="tab-btn" onclick="openPanel('booking', this)">📩 Booking & Pengaturan</button>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- TAB 1: PENGHUNI, TANGGAL MASUK, PEMBAYARAN & PENGINGAT H-3 -->
+    <!-- ========================================================== -->
+    <section class="panel active" id="panel-penghuni">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>🔔 Monitor Jatuh Tempo & Pengingat Otomatis (H-3)</h2>
+            <p style="font-size:0.86rem; color:var(--text-muted);">
+              Sistem menghitung jatuh tempo bulanan otomatis dari tanggal masuk. Pengingat aktif 3 hari sebelum jatuh tempo (H-3).
+            </p>
+          </div>
+          <button class="btn" onclick="runRemindersNow()">⚡ Jalankan Cek Pengingat H-3 Sekarang</button>
+        </div>
+
+        <div id="h3StatusInfo" style="margin-bottom:1rem; font-size:0.86rem; color:var(--medium-brown);"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Penghuni</th>
+                <th>Unit / Kamar</th>
+                <th>Tanggal Masuk</th>
+                <th>Jatuh Tempo Berikutnya</th>
+                <th>Sewa/Bln</th>
+                <th>Status Bayar</th>
+                <th>Status H-3</th>
+                <th>Aksi Cepat</th>
+              </tr>
+            </thead>
+            <tbody id="tenanciesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>➕ Tambah / Catat Penghuni Masuk</h2>
+        </div>
+        <form onsubmit="createTenancy(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Pilih Kamar Kost / Ruko</label>
+              <select id="tRoomId" required></select>
+            </div>
+            <div class="form-group">
+              <label>Tautkan Akun User (Opsional)</label>
+              <select id="tUserId">
+                <option value="">-- Tanpa Akun Login --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Nama Penghuni</label>
+              <input type="text" id="tName" placeholder="Contoh: Budi Santoso" required>
+            </div>
+            <div class="form-group">
+              <label>No. WhatsApp Penghuni</label>
+              <input type="tel" id="tPhone" placeholder="081234567890" required>
+            </div>
+            <div class="form-group">
+              <label>Tanggal Masuk</label>
+              <input type="date" id="tCheckIn" required>
+            </div>
+            <div class="form-group">
+              <label>Jatuh Tempo Pertama (kosongkan = otomatis +1 bln)</label>
+              <input type="date" id="tDueDate">
+            </div>
+            <div class="form-group">
+              <label>Status Pembayaran Awal</label>
+              <select id="tPayStatus">
+                <option value="Lunas">Lunas</option>
+                <option value="Belum Bayar" selected>Belum Bayar</option>
+                <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn">💾 Simpan Penghuni & Set Kamar Terisi</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>📨 Riwayat Notifikasi (In-App & WhatsApp)</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Channel</th>
+                <th>Tipe</th>
+                <th>Penerima</th>
+                <th>Pesan</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="notifLogBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- TAB 2: KELOLA KAMAR KOST & KAMAR RUKO + VIDEO              -->
+    <!-- ========================================================== -->
+    <section class="panel" id="panel-kamar">
+      <div class="card">
+        <div class="card-header">
+          <h2 id="roomFormTitle">➕ Tambah Kamar Baru (Kost / Ruko)</h2>
+        </div>
+        <form id="roomForm" onsubmit="saveRoom(event)">
+          <input type="hidden" id="editRoomId">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Kategori Properti</label>
+              <select id="rPropType" onchange="toggleRukoSelect()">
+                <option value="kost">Kost Utama</option>
+                <option value="ruko">Kamar di Dalam Ruko</option>
+              </select>
+            </div>
+            <div class="form-group" id="rRukoWrap" style="display:none;">
+              <label>Pilih Bangunan Ruko</label>
+              <select id="rRukoId"></select>
+            </div>
+            <div class="form-group">
+              <label>Nama Kamar / Unit</label>
+              <input type="text" id="rName" placeholder="Contoh: Kamar 7 / Ruko Unit D" required>
+            </div>
+            <div class="form-group">
+              <label>Tipe Kamar</label>
+              <input type="text" id="rType" placeholder="Isian Lengkap / Kosongan" required>
+            </div>
+            <div class="form-group">
+              <label>Harga Sewa / Bulan (Rp)</label>
+              <input type="number" id="rPrice" value="700000" required>
+            </div>
+            <div class="form-group">
+              <label>Status Ketersediaan</label>
+              <select id="rStatus">
+                <option value="Tersedia">Tersedia</option>
+                <option value="Dipesan">Dipesan</option>
+                <option value="Terisi">Terisi</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Lantai</label>
+              <input type="text" id="rFloor" value="Lantai 1">
+            </div>
+            <div class="form-group">
+              <label>Path / URL Video Kamar (.mp4)</label>
+              <input type="text" id="rVideo" placeholder="public/assets/videos/kamar-7.mp4">
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Fasilitas (1 item per baris)</label>
+              <textarea id="rFeatures" rows="3" placeholder="Kamar Mandi Dalam&#10;Dapur Dalam&#10;Kasur & Lemari"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Deskripsi Singkat</label>
+              <textarea id="rDesc" rows="3" placeholder="Deskripsi kondisi kamar..."></textarea>
+            </div>
+          </div>
+          <div style="display:flex; gap:0.6rem;">
+            <button type="submit" class="btn">💾 Simpan Data Kamar</button>
+            <button type="button" class="btn btn-secondary" onclick="resetRoomForm()">Batal Edit</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>📋 Daftar Semua Kamar (Kost & Ruko)</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Properti</th>
+                <th>Nama Unit</th>
+                <th>Harga/Bln</th>
+                <th>Status</th>
+                <th>Video Aset</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="roomsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- TAB 3: KELOLA RUKO                                         -->
+    <!-- ========================================================== -->
+    <section class="panel" id="panel-ruko">
+      <div class="card">
+        <div class="card-header">
+          <h2>🏢 Tambah Bangunan Ruko Baru</h2>
+        </div>
+        <form onsubmit="createRuko(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Nama Ruko</label>
+              <input type="text" id="rkName" placeholder="Contoh: Ruko DAD Family 2" required>
+            </div>
+            <div class="form-group">
+              <label>Alamat Ruko</label>
+              <input type="text" id="rkAddress" placeholder="Jl. Raya Comal..." required>
+            </div>
+            <div class="form-group">
+              <label>Info Lantai & Kapasitas</label>
+              <input type="text" id="rkFloor" value="2 Lantai (Area Usaha + Kamar)">
+            </div>
+            <div class="form-group">
+              <label>Video Tour Ruko (opsional)</label>
+              <input type="text" id="rkVideo" placeholder="public/assets/videos/ruko-2.mp4">
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:1rem;">
+            <label>Deskripsi Ruko</label>
+            <textarea id="rkDesc" rows="2" placeholder="Keterangan lokasi dan potensi usaha..."></textarea>
+          </div>
+          <button type="submit" class="btn">🏢 Tambah Ruko</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>📋 Daftar Ruko</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nama Ruko</th>
+                <th>Alamat & Info</th>
+                <th>Jumlah Kamar di Dalam</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="rukosBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- TAB 4: BOOKING MASUK & PENGATURAN TIKTOK / WA              -->
+    <!-- ========================================================== -->
+    <section class="panel" id="panel-booking">
+      <div class="card">
+        <div class="card-header">
+          <h2>⚙️ Pengaturan Tautan TikTok, Kontak WA & Fonnte WA Otomatis</h2>
+        </div>
+        <form onsubmit="saveSettings(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>URL Akun TikTok Review Properti</label>
+              <input type="url" id="setTiktok" placeholder="https://www.tiktok.com/@akun_anda" required>
+            </div>
+            <div class="form-group">
+              <label>Nomor WhatsApp Owner (format 628...)</label>
+              <input type="text" id="setWa" placeholder="6282313736013" required>
+            </div>
+            <div class="form-group">
+              <label>Aktifkan WA Otomatis (Fonnte)</label>
+              <select id="setFonnteEnabled">
+                <option value="false">Nonaktif (Simulasi Log)</option>
+                <option value="true">Aktif (Kirim WA Otomatis via Fonnte)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>API Token Fonnte (kosongkan jika tidak diubah)</label>
+              <input type="password" id="setFonnteToken" placeholder="Tempel Token API dari fonnte.com">
+            </div>
+          </div>
+          <button type="submit" class="btn">💾 Simpan & Terapkan Pengaturan</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>📩 Permintaan Booking & Survey dari Pengunjung</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Calon Penghuni</th>
+                <th>WhatsApp</th>
+                <th>Unit Diminati</th>
+                <th>Rencana Masuk</th>
+                <th>Catatan</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let overviewData = null;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 3200);
+    }
+
+    function formatRupiah(num) {
+      return "Rp " + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function openPanel(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("panel-" + id).classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function toggleRukoSelect() {
+      const val = document.getElementById("rPropType").value;
+      document.getElementById("rRukoWrap").style.display = val === "ruko" ? "block" : "none";
+    }
+
+    async function loadOverview() {
+      const res = await fetch("/api/owner/overview");
+      if (res.status === 401) {
+        window.location.href = "/login?next=/owner";
+        return;
+      }
+      if (res.status === 403) {
+        alert("Akses ditolak! Halaman ini khusus Owner.");
+        window.location.href = "/tenant";
+        return;
+      }
+      overviewData = await res.json();
+      renderAll();
+    }
+
+    function renderAll() {
+      const d = overviewData;
+      document.getElementById("ownerNameBadge").textContent = `👤 ${d.owner.full_name} (${d.owner.role})`;
+      document.getElementById("stKost").textContent = d.stats.total_kost_rooms;
+      document.getElementById("stRuko").textContent = d.stats.total_ruko;
+      document.getElementById("stRukoRooms").textContent = d.stats.total_ruko_rooms;
+      document.getElementById("stAvail").textContent = d.stats.available_rooms;
+      document.getElementById("stTenants").textContent = d.stats.active_tenancies;
+      document.getElementById("stH3").textContent = d.stats.h3_alerts;
+
+      document.getElementById("h3StatusInfo").innerHTML =
+        `Status Integrasi: <strong>In-App</strong> ✅ | <strong>Fonnte WA</strong> ${d.fonnte_enabled ? '✅ Aktif' : '⚙️ Siap diisi token di Pengaturan'}`;
+
+      // Populate select options
+      const roomSel = document.getElementById("tRoomId");
+      roomSel.innerHTML = d.rooms.map(r => {
+        const prefix = r.property_type === "ruko" ? `[Ruko: ${r.ruko_name}] ` : "[Kost] ";
+        return `<option value="${r.id}">${prefix}${r.name} (${formatRupiah(r.price)}) - ${r.status}</option>`;
+      }).join("");
+
+      const userSel = document.getElementById("tUserId");
+      userSel.innerHTML = `<option value="">-- Tanpa Akun Login --</option>` +
+        d.users.filter(u => u.role === "customer").map(u => `<option value="${u.id}">${u.full_name} (@${u.username})</option>`).join("");
+
+      const rukoSel = document.getElementById("rRukoId");
+      rukoSel.innerHTML = d.rukos.map(rk => `<option value="${rk.id}">${rk.name}</option>`).join("");
+
+      // Render Tenancies
+      const tBody = document.getElementById("tenanciesBody");
+      tBody.innerHTML = d.tenancies.map(t => {
+        const unitLabel = t.ruko_name ? `${t.room_name} (${t.ruko_name})` : t.room_name;
+        const h3Badge = !t.is_active ? `<span class="pill pill-read">Selesai</span>`
+          : t.payment_status === "Lunas" ? `<span class="pill pill-Lunas">Aman (Lunas)</span>`
+          : t.is_overdue ? `<span class="pill pill-Terisi">Terlambat ${Math.abs(t.days_until_due)} hr</span>`
+          : t.is_h3_reminder_active ? `<span class="pill pill-Dipesan">⚠️ H-${t.days_until_due} Jatuh Tempo</span>`
+          : `<span class="pill pill-read">H-${t.days_until_due}</span>`;
+
+        const payPillCls = t.payment_status === "Lunas" ? "pill-Lunas" : (t.payment_status === "Belum Bayar" ? "pill-Belum" : "pill-Menunggu");
+        const waDigits = String(t.tenant_phone || "").replace(/\D/g, "");
+        const waTarget = waDigits.startsWith("0") ? ("62" + waDigits.slice(1)) : (waDigits.startsWith("62") ? waDigits : ("62" + waDigits));
+        const waMsg = encodeURIComponent(`Halo ${t.tenant_name}, pengingat tagihan sewa ${unitLabel} sebesar ${formatRupiah(t.monthly_rent)} jatuh tempo pada ${t.next_due_date}. Mohon konfirmasi pembayaran ke Bpk. Sutrisno (0823-1373-6013). Terima kasih!`);
+
+        return `
+          <tr>
+            <td><strong>${t.tenant_name}</strong><br><small>${t.tenant_phone}</small></td>
+            <td>${unitLabel}</td>
+            <td>${t.check_in_date}</td>
+            <td><strong>${t.next_due_date}</strong></td>
+            <td>${formatRupiah(t.monthly_rent)}</td>
+            <td><span class="pill ${payPillCls}">${t.payment_status}</span></td>
+            <td>${h3Badge}</td>
+            <td>
+              <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                <a href="https://wa.me/${waTarget}?text=${waMsg}" target="_blank" class="btn btn-sm" style="background:#25d366; text-decoration:none;">💬 WA Manual</a>
+                <button class="btn btn-sm btn-success" onclick="markPaidNextMonth(${t.id})">✅ Lunas (+1 Bln)</button>
+                <button class="btn btn-sm btn-secondary" onclick="setUnpaid(${t.id})">Belum Bayar</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteTenancy(${t.id})">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      // Render Rooms
+      document.getElementById("roomsBody").innerHTML = d.rooms.map(r => {
+        const prop = r.property_type === "ruko" ? `🏢 Ruko (${r.ruko_name || ''})` : "🏠 Kost";
+        return `
+          <tr>
+            <td>#${r.id}</td>
+            <td>${prop}<br><small>${r.floor}</small></td>
+            <td><strong>${r.name}</strong><br><small>${r.room_type}</small></td>
+            <td>${formatRupiah(r.price)}</td>
+            <td><span class="pill pill-${r.status}">${r.status}</span></td>
+            <td><code style="font-size:0.75rem;">${r.video_url || '(kosong)'}</code></td>
+            <td>
+              <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                <button class="btn btn-sm btn-secondary" onclick="editRoom(${r.id})">Edit</button>
+                <a href="/room.html?id=${r.id}" target="_blank" class="btn btn-sm" style="text-decoration:none;">Video</a>
+                <button class="btn btn-sm btn-danger" onclick="deleteRoom(${r.id})">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      // Render Rukos
+      document.getElementById("rukosBody").innerHTML = d.rukos.map(rk => {
+        const count = d.rooms.filter(r => r.ruko_id === rk.id).length;
+        return `
+          <tr>
+            <td>#${rk.id}</td>
+            <td><strong>${rk.name}</strong><br><small>${rk.floor_info || ''}</small></td>
+            <td>${rk.address}</td>
+            <td><strong>${count} kamar</strong></td>
+            <td><button class="btn btn-sm btn-danger" onclick="deleteRuko(${rk.id})">Hapus Ruko</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      // Render Notifications
+      document.getElementById("notifLogBody").innerHTML = d.notifications.map(n => `
+        <tr>
+          <td><small>${n.created_at}</small></td>
+          <td><strong>${n.channel}</strong></td>
+          <td>${n.reminder_type}</td>
+          <td>${n.recipient || '-'}</td>
+          <td><small>${n.message}</small></td>
+          <td><span class="pill pill-${n.status}">${n.status}</span></td>
+        </tr>
+      `).join("");
+
+      // Render Bookings
+      document.getElementById("bookingsBody").innerHTML = d.bookings.map(b => `
+        <tr>
+          <td><small>${b.created_at}</small></td>
+          <td><strong>${b.customer_name}</strong></td>
+          <td>${b.customer_phone}</td>
+          <td>${b.room_name || 'Umum'}</td>
+          <td>${b.planned_check_in || '-'}</td>
+          <td><small>${b.notes || '-'}</small></td>
+          <td>
+            <select onchange="updateBookingStatus(${b.id}, this.value)" style="padding:0.3rem; border-radius:6px;">
+              ${["Baru", "Diproses", "Disetujui", "Ditolak"].map(st =>
+                `<option value="${st}" ${b.status === st ? "selected" : ""}>${st}</option>`
+              ).join("")}
+            </select>
+          </td>
+        </tr>
+      `).join("");
+
+      // Settings
+      if (d.settings) {
+        document.getElementById("setTiktok").value = d.settings.tiktok_url || "";
+        document.getElementById("setWa").value = d.settings.owner_whatsapp || "";
+      }
+      document.getElementById("setFonnteEnabled").value = d.fonnte_enabled ? "true" : "false";
+      if (d.fonnte_token_set) {
+        document.getElementById("setFonnteToken").placeholder = "Token sudah tersimpan (isi jika ingin ganti)";
+      }
+    }
+
+    async function runRemindersNow() {
+      const res = await fetch("/api/owner/reminders/run", { method: "POST", headers: {"Content-Type":"application/json"}, body: "{}" });
+      const data = await res.json();
+      if (res.ok) {
+        showToast(`Cek H-3 selesai! Terkirim: ${data.summary.reminders_triggered}, Sudah tercatat sebelumnya: ${data.summary.skipped_already_notified}`);
+        loadOverview();
+      }
+    }
+
+    async function createTenancy(e) {
+      e.preventDefault();
+      const res = await fetch("/api/owner/tenancies", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          room_id: Number(document.getElementById("tRoomId").value),
+          user_id: document.getElementById("tUserId").value ? Number(document.getElementById("tUserId").value) : null,
+          tenant_name: document.getElementById("tName").value.trim(),
+          tenant_phone: document.getElementById("tPhone").value.trim(),
+          check_in_date: document.getElementById("tCheckIn").value,
+          next_due_date: document.getElementById("tDueDate").value,
+          payment_status: document.getElementById("tPayStatus").value
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showToast(`Penghuni ditambahkan! Jatuh tempo berikutnya: ${data.next_due_date}`);
+        e.target.reset();
+        loadOverview();
+      } else {
+        alert(data.error || "Gagal menyimpan penghuni.");
+      }
+    }
+
+    async function markPaidNextMonth(id) {
+      const res = await fetch(`/api/owner/tenancies/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "mark_paid_next_month" })
+      });
+      if (res.ok) {
+        showToast("Pembayaran ditandai Lunas & jatuh tempo dimajukan 1 bulan!");
+        loadOverview();
+      }
+    }
+
+    async function setUnpaid(id) {
+      const res = await fetch(`/api/owner/tenancies/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ payment_status: "Belum Bayar" })
+      });
+      if (res.ok) {
+        showToast("Status pembayaran diubah ke Belum Bayar.");
+        loadOverview();
+      }
+    }
+
+    async function deleteTenancy(id) {
+      if (!confirm("Hapus data penghuni ini? Kamar akan kembali berstatus Tersedia.")) return;
+      const res = await fetch(`/api/owner/tenancies/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        showToast("Data penghuni dihapus.");
+        loadOverview();
+      }
+    }
+
+    function editRoom(id) {
+      const r = overviewData.rooms.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById("roomFormTitle").textContent = `✏️ Edit Kamar #${r.id}: ${r.name}`;
+      document.getElementById("editRoomId").value = r.id;
+      document.getElementById("rPropType").value = r.property_type;
+      toggleRukoSelect();
+      if (r.ruko_id) document.getElementById("rRukoId").value = r.ruko_id;
+      document.getElementById("rName").value = r.name;
+      document.getElementById("rType").value = r.room_type;
+      document.getElementById("rPrice").value = r.price;
+      document.getElementById("rStatus").value = r.status;
+      document.getElementById("rFloor").value = r.floor || "Lantai 1";
+      document.getElementById("rVideo").value = r.video_url || "";
+      document.getElementById("rFeatures").value = (r.features || []).join("\n");
+      document.getElementById("rDesc").value = r.description || "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetRoomForm() {
+      document.getElementById("roomForm").reset();
+      document.getElementById("editRoomId").value = "";
+      document.getElementById("roomFormTitle").textContent = "➕ Tambah Kamar Baru (Kost / Ruko)";
+      toggleRukoSelect();
+    }
+
+    async function saveRoom(e) {
+      e.preventDefault();
+      const editId = document.getElementById("editRoomId").value;
+      const payload = {
+        property_type: document.getElementById("rPropType").value,
+        ruko_id: document.getElementById("rPropType").value === "ruko" ? Number(document.getElementById("rRukoId").value) : null,
+        name: document.getElementById("rName").value.trim(),
+        room_type: document.getElementById("rType").value.trim(),
+        price: Number(document.getElementById("rPrice").value),
+        status: document.getElementById("rStatus").value,
+        floor: document.getElementById("rFloor").value.trim(),
+        video_url: document.getElementById("rVideo").value.trim(),
+        features: document.getElementById("rFeatures").value,
+        description: document.getElementById("rDesc").value.trim()
+      };
+      const url = editId ? `/api/owner/rooms/${editId}` : "/api/owner/rooms";
+      const method = editId ? "PUT" : "POST";
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        showToast(editId ? "Kamar diperbarui!" : "Kamar baru ditambahkan!");
+        resetRoomForm();
+        loadOverview();
+      } else {
+        const d = await res.json();
+        alert(d.error || "Gagal menyimpan kamar.");
+      }
+    }
+
+    async function deleteRoom(id) {
+      if (!confirm("Hapus kamar ini secara permanen?")) return;
+      const res = await fetch(`/api/owner/rooms/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        showToast("Kamar dihapus.");
+        loadOverview();
+      }
+    }
+
+    async function createRuko(e) {
+      e.preventDefault();
+      const res = await fetch("/api/owner/rukos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: document.getElementById("rkName").value.trim(),
+          address: document.getElementById("rkAddress").value.trim(),
+          floor_info: document.getElementById("rkFloor").value.trim(),
+          video_url: document.getElementById("rkVideo").value.trim(),
+          description: document.getElementById("rkDesc").value.trim()
+        })
+      });
+      if (res.ok) {
+        showToast("Ruko baru berhasil ditambahkan!");
+        e.target.reset();
+        loadOverview();
+      }
+    }
+
+    async function deleteRuko(id) {
+      if (!confirm("Hapus Ruko ini beserta seluruh kamar di dalamnya?")) return;
+      const res = await fetch(`/api/owner/rukos/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        showToast("Ruko dihapus.");
+        loadOverview();
+      }
+    }
+
+    async function updateBookingStatus(id, status) {
+      const res = await fetch(`/api/owner/bookings/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+      });
+      if (res.ok) showToast("Status booking diperbarui.");
+    }
+
+    async function saveSettings(e) {
+      e.preventDefault();
+      const res = await fetch("/api/owner/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tiktok_url: document.getElementById("setTiktok").value.trim(),
+          owner_whatsapp: document.getElementById("setWa").value.trim(),
+          fonnte_enabled: document.getElementById("setFonnteEnabled").value === "true",
+          fonnte_api_token: document.getElementById("setFonnteToken").value.trim()
+        })
+      });
+      if (res.ok) {
+        document.getElementById("setFonnteToken").value = "";
+        showToast("Pengaturan TikTok, WA & Fonnte berhasil disimpan!");
+        loadOverview();
+      }
+    }
+
+    async function logout() {
+      await fetch("/api/auth/logout", { method: "POST", headers: {"Content-Type":"application/json"}, body: "{}" });
+      window.location.href = "/login";
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("tCheckIn").value = new Date().toISOString().slice(0, 10);
+      loadOverview();
+    });
+  </script>
+</body>
+</html>
