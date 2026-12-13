@@ -17,6 +17,7 @@ from db import (
     BASE_DIR,
     CONFIG_PATH,
     DEFAULT_DB_PATH,
+    IS_VERCEL,
     add_one_month,
     compute_next_due_from_checkin,
     get_connection,
@@ -135,7 +136,10 @@ class KostAppHandler(BaseHTTPRequestHandler):
 
     @property
     def db_path(self) -> str:
-        return getattr(self.server, "db_path", DEFAULT_DB_PATH)
+        path = getattr(getattr(self, "server", None), "db_path", DEFAULT_DB_PATH)
+        if IS_VERCEL and not os.path.exists(path):
+            init_db(path)
+        return path
 
     def log_message(self, format: str, *args) -> None:
         # Keep console output readable and clean
@@ -730,10 +734,13 @@ class KostAppHandler(BaseHTTPRequestHandler):
             settings = {r["key"]: r["value"] for r in settings_rows if r["key"] != "session_secret"}
 
             room_data = _row_to_room_dict(row)
+            v_url = room_data["video_url"]
             room_data["video_exists"] = bool(
-                room_data["video_url"]
-                and not room_data["video_url"].startswith("http")
-                and os.path.isfile(os.path.join(BASE_DIR, room_data["video_url"].lstrip("/\\")))
+                v_url
+                and (
+                    (not v_url.startswith("http") and os.path.isfile(os.path.join(BASE_DIR, v_url.lstrip("/\\"))))
+                    or (IS_VERCEL and v_url.lstrip("/\\").startswith(("public/", "images/")))
+                )
             )
             ruko_info = None
             if row["ruko_id"]:
@@ -1308,8 +1315,11 @@ class KostAppHandler(BaseHTTPRequestHandler):
             cfg_changed = True
 
         if cfg_changed:
-            with open(CONFIG_PATH, "w", encoding="utf-8") as f:
-                json.dump(cfg, f, indent=2, ensure_ascii=False)
+            try:
+                with open(CONFIG_PATH, "w", encoding="utf-8") as f:
+                    json.dump(cfg, f, indent=2, ensure_ascii=False)
+            except OSError:
+                pass
 
         self._send_json(200, {"ok": True})
 

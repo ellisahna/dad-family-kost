@@ -8,9 +8,15 @@ import json
 import os
 import secrets
 import sqlite3
+import tempfile
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_DB_PATH = os.path.join(BASE_DIR, "dad_family_kost.db")
+IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
+DEFAULT_DB_PATH = (
+    os.path.join(tempfile.gettempdir(), "dad_family_kost.db")
+    if IS_VERCEL
+    else os.path.join(BASE_DIR, "dad_family_kost.db")
+)
 CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
 
 
@@ -41,6 +47,15 @@ def load_config(config_path: str = CONFIG_PATH) -> dict:
                     defaults[key] = val
         except (OSError, json.JSONDecodeError):
             pass
+    if os.environ.get("OWNER_WHATSAPP"):
+        defaults["owner_whatsapp"] = os.environ["OWNER_WHATSAPP"].strip()
+    if os.environ.get("TIKTOK_URL"):
+        defaults["tiktok_url"] = os.environ["TIKTOK_URL"].strip()
+    if os.environ.get("FONNTE_API_TOKEN"):
+        defaults["fonnte"]["api_token"] = os.environ["FONNTE_API_TOKEN"].strip()
+        defaults["fonnte"]["enabled"] = os.environ.get("FONNTE_ENABLED", "true").lower() in ("1", "true", "yes")
+    elif os.environ.get("FONNTE_ENABLED"):
+        defaults["fonnte"]["enabled"] = os.environ["FONNTE_ENABLED"].lower() in ("1", "true", "yes")
     return defaults
 
 
@@ -419,7 +434,7 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
             "budi@example.com",
             check_in.isoformat(),
             due_h3.isoformat(),
-            700000,
+            750000,
             "Belum Bayar",
             "Penghuni aktif Kamar 2 (contoh data untuk demo pengingat H-3).",
         ),
@@ -428,6 +443,12 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
 
 def get_session_secret(db_path: str = DEFAULT_DB_PATH) -> str:
     """Read HMAC secret used for cookie sessions."""
+    env_secret = os.environ.get("SESSION_SECRET", "").strip()
+    if env_secret:
+        return env_secret
+    if IS_VERCEL:
+        seed = os.environ.get("VERCEL_PROJECT_ID", "dad-family-kost") + "|dfk-vercel-session-v1"
+        return hashlib.sha256(seed.encode("utf-8")).hexdigest()
     conn = get_connection(db_path)
     try:
         row = conn.execute("SELECT value FROM settings WHERE key = 'session_secret'").fetchone()

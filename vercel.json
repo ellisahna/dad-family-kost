@@ -1,7 +1,19 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "rm -rf dist && mkdir -p dist/public && cp index.html room.html login.html owner.html tenant.html dist/ && cp -r images dist/ && cp -r public/assets dist/public/",
+  "buildCommand": "rm -rf dist && mkdir -p dist/public && cp index.html room.html login.html dist/ && cp -r images dist/ && cp -r public/assets dist/public/",
   "outputDirectory": "dist",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "functions": {
+    "api/index.py": {
+      "excludeFiles": "{public/**,images/**,tests/**,dist/**,*.MOV,*.mov,*.pdf,dad_family_kost.db,config.json}"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/owner", "destination": "/api/index" },
+    { "source": "/owner.html", "destination": "/api/index" },
+    { "source": "/tenant", "destination": "/api/index" },
+    { "source": "/tenant.html", "destination": "/api/index" }
+  ]
 }

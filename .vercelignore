@@ -3,25 +3,13 @@
 dist/
 __pycache__/
 tests/
-*.py
 *.pyc
 *.MOV
 *.mov
 *.pdf
 .env
 config.json
-config.example.json
 dad_family_kost.db
-README.md
-Gambar pintu no *.jpeg
-gambar *.jpeg
-audio selamat datang .mpeg
-public/assets/audio/audio_selamat_datang_.mpeg
-
-config.json
-config.example.json
-dad_family_kost.db
-README.md
 Gambar pintu no *.jpeg
 gambar *.jpeg
 audio selamat datang .mpeg
