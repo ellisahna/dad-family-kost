@@ -1,15 +1,4 @@
-.git/
-.vercel/
+.git
 __pycache__/
-tests/
-*.py
 *.pyc
-*.MOV
-*.mov
-*.pdf
-config.json
-dad_family_kost.db
-Gambar pintu no *.jpeg
-gambar denah.jpeg
-gambar *.jpeg
-audio selamat datang .mpeg
+.env
