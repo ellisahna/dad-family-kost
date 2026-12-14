@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from http import cookies
 from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -28,11 +29,24 @@ class InMemoryClient:
         status, headers, raw = self.request_raw(method, path, body)
         return status, headers, raw.decode("utf-8", errors="replace")
 
-    def request_raw(self, method: str, path: str, body: dict | None = None) -> tuple[int, dict, bytes]:
-        raw_body = json.dumps(body).encode("utf-8") if body is not None else b""
+    def request_raw(
+        self,
+        method: str,
+        path: str,
+        body: dict | bytes | None = None,
+        content_type: str | None = None,
+    ) -> tuple[int, dict, bytes]:
+        if isinstance(body, (bytes, bytearray)):
+            raw_body = bytes(body)
+        elif body is not None:
+            raw_body = json.dumps(body).encode("utf-8")
+        else:
+            raw_body = b""
         req_headers: dict[str, str] = {}
         if body is not None:
-            req_headers["Content-Type"] = "application/json"
+            req_headers["Content-Type"] = content_type or (
+                "application/octet-stream" if isinstance(body, (bytes, bytearray)) else "application/json"
+            )
             req_headers["Content-Length"] = str(len(raw_body))
         if self.cookies:
             req_headers["Cookie"] = "; ".join(f"{k}={v}" for k, v in self.cookies.items())
@@ -255,6 +269,69 @@ class DADFamilyKostTests(unittest.TestCase):
             self.assertEqual(status, 200)
             self.assertEqual(headers.get("Content-Type"), "video/mp4")
             self.assertGreater(len(raw), 1_000_000)
+
+    def test_owner_video_upload_and_ui_cleanup(self) -> None:
+        sample_mp4 = b"\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom" + (b"\x00" * 64)
+        with patch("app.UPLOAD_VIDEO_DIR", self.tmpdir.name):
+            anon = InMemoryClient(self.db_path)
+            st_anon, _, _ = anon.request_raw(
+                "POST", "/api/owner/upload-video?filename=demo.mp4", sample_mp4, "video/mp4"
+            )
+            self.assertEqual(st_anon, 401)
+
+            cust = InMemoryClient(self.db_path)
+            cust.request("POST", "/api/auth/login", {"username": "budi", "password": "budi123"})
+            st_cust, _, _ = cust.request_raw(
+                "POST", "/api/owner/upload-video?filename=demo.mp4", sample_mp4, "video/mp4"
+            )
+            self.assertEqual(st_cust, 403)
+
+            owner = InMemoryClient(self.db_path)
+            owner.request("POST", "/api/auth/login", {"username": "owner", "password": "owner123"})
+            st_ok, _, raw_ok = owner.request_raw(
+                "POST", "/api/owner/upload-video?filename=demo.mp4", sample_mp4, "video/mp4"
+            )
+            self.assertEqual(st_ok, 201)
+            resp_ok = json.loads(raw_ok.decode("utf-8"))
+            self.assertTrue(resp_ok["video_url"].startswith("public/assets/videos/") or resp_ok["video_url"].startswith("/api/public/uploads/"))
+
+            st_get, hdr_get, body_get = anon.request_raw("GET", f"/api/public/uploads/{resp_ok['filename']}")
+            self.assertEqual(st_get, 200)
+            self.assertEqual(hdr_get.get("Content-Type"), "video/mp4")
+            self.assertEqual(body_get, sample_mp4)
+
+            with patch("app.IS_VERCEL", True):
+                st_v, _, raw_v = owner.request_raw(
+                    "POST", "/api/owner/upload-video?filename=vercel-demo.mp4", sample_mp4, "video/mp4"
+                )
+                self.assertEqual(st_v, 201)
+                vercel_url = json.loads(raw_v.decode("utf-8"))["video_url"]
+                self.assertTrue(vercel_url.startswith("/api/public/uploads/"))
+                st_vg, _, body_vg = anon.request_raw("GET", vercel_url)
+                self.assertEqual(st_vg, 200)
+                self.assertEqual(body_vg, sample_mp4)
+
+        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(base_dir, "login.html"), encoding="utf-8") as f:
+            login_html = f.read()
+        self.assertNotIn("demo-box", login_html)
+        self.assertNotIn("owner123", login_html)
+        self.assertNotIn("budi123", login_html)
+
+        with open(os.path.join(base_dir, "owner.html"), encoding="utf-8") as f:
+            owner_html = f.read()
+        self.assertNotIn("setFonnteToken", owner_html)
+        self.assertNotIn("setFonnteEnabled", owner_html)
+        self.assertIn("uploadVideoAsset", owner_html)
+        self.assertIn("<video controls", owner_html)
+
+        with open(os.path.join(base_dir, "index.html"), encoding="utf-8") as f:
+            index_html = f.read()
+        self.assertNotIn("wa.me", index_html.split("async function handleBooking")[1].split("function scrollToSection")[0])
+
+        with open(os.path.join(base_dir, "room.html"), encoding="utf-8") as f:
+            room_html = f.read()
+        self.assertNotIn("wa.me", room_html.split("async function submitRoomBooking")[1])
 
 
 if __name__ == "__main__":

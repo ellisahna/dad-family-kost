@@ -374,7 +374,7 @@
       <div class="card booking-panel">
         <h3>Pesan / Cek Ketersediaan Unit</h3>
         <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.2rem;">
-          Ajukan pemesanan atau jadwal survey langsung ke Bpk. Sutrisno (0823-1373-6013).
+          Ajukan pemesanan atau jadwal survey untuk unit ini secara langsung di sistem.
         </p>
 
         <form onsubmit="submitRoomBooking(event)">
@@ -383,7 +383,7 @@
             <input type="text" id="custName" placeholder="Contoh: Siti Aminah" required>
           </div>
           <div class="form-group">
-            <label for="custPhone">Nomor WhatsApp</label>
+            <label for="custPhone">Nomor HP / Telepon</label>
             <input type="tel" id="custPhone" placeholder="Contoh: 081234567890" required>
           </div>
           <div class="form-group">
@@ -394,7 +394,7 @@
             <label for="custNotes">Catatan / Pertanyaan</label>
             <textarea id="custNotes" rows="3" placeholder="Tanyakan jadwal kosong atau janjian survey..."></textarea>
           </div>
-          <button type="submit" class="btn-submit">💬 Pesan / Tanya Unit Ini via WhatsApp</button>
+          <button type="submit" class="btn-submit">📩 Pesan / Ajukan Survey Unit Ini</button>
           <a href="https://www.tiktok.com/@dadfamilykost?_r=1&amp;_t=ZS-9BxE8U5ulUn" id="tiktokDetailBtn" target="_blank" rel="noopener noreferrer" class="btn-tiktok-mini">
             🎵 Lihat Review Lainnya di TikTok
           </a>
@@ -548,13 +548,14 @@
         if (res.ok) {
           const ok = document.getElementById("bookingOkMsg");
           ok.style.display = "block";
-          ok.textContent = "✅ Permintaan dicatat! Mengarahkan ke WhatsApp Pak Sutrisno...";
+          ok.textContent = "✅ Permintaan pemesanan unit berhasil dicatat di sistem! Pengelola akan segera menghubungi Anda.";
+          e.target.reset();
         }
-      } catch (err) {}
-
-      const label = loadedRoom ? `${loadedRoom.name} (${formatRupiah(loadedRoom.price)})` : `Unit #${roomId}`;
-      const text = `Halo Pak Sutrisno (DAD Family Kost),%0A%0ASaya tertarik dengan unit:%0A- *Unit:* ${encodeURIComponent(label)}%0A- *Nama:* ${encodeURIComponent(name)}%0A- *No. WhatsApp:* ${encodeURIComponent(phone)}%0A- *Rencana Masuk:* ${encodeURIComponent(dateVal)}%0A- *Catatan:* ${encodeURIComponent(notes || '-')}%0A%0AMohon info ketersediaannya ya Pak. Terima kasih!`;
-      window.open(`https://wa.me/${ownerWa}?text=${text}`, "_blank");
+      } catch (err) {
+        const ok = document.getElementById("bookingOkMsg");
+        ok.style.display = "block";
+        ok.textContent = "⚠️ Tidak dapat terhubung ke server untuk mencatat pemesanan.";
+      }
     }
 
     window.addEventListener("DOMContentLoaded", loadRoomDetail);

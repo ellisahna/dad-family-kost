@@ -422,8 +422,12 @@
               <input type="text" id="rFloor" value="Lantai 1">
             </div>
             <div class="form-group">
-              <label>Path / URL Video Kamar (.mp4)</label>
-              <input type="text" id="rVideo" placeholder="public/assets/videos/kamar-7.mp4">
+              <label>Upload Tour Video Kamar (.mp4 / .mov / .webm)</label>
+              <input type="hidden" id="rVideo">
+              <input type="file" id="rVideoFile" accept="video/mp4,video/webm,video/quicktime,video/*" onchange="uploadVideoAsset(this, 'rVideo', 'rVideoPreview', 'rVideoStatus', 'rVideoClearBtn')">
+              <div id="rVideoStatus" style="font-size:0.78rem; color:var(--text-muted); margin-top:0.3rem;">Belum ada video dipilih</div>
+              <video id="rVideoPreview" controls playsinline preload="metadata" style="display:none; width:100%; max-height:200px; border-radius:10px; margin-top:0.5rem; background:#1c120b;"></video>
+              <button type="button" id="rVideoClearBtn" class="btn btn-sm btn-secondary" style="display:none; margin-top:0.4rem;" onclick="clearUploadedVideo('rVideo', 'rVideoFile', 'rVideoPreview', 'rVideoStatus', 'rVideoClearBtn')">🗑 Hapus Video</button>
             </div>
           </div>
           <div class="form-grid">
@@ -489,8 +493,12 @@
               <input type="text" id="rkFloor" value="2 Lantai (Area Usaha + Kamar)">
             </div>
             <div class="form-group">
-              <label>Video Tour Ruko (opsional)</label>
-              <input type="text" id="rkVideo" placeholder="public/assets/videos/ruko-2.mp4">
+              <label>Upload Video Tour Ruko (opsional)</label>
+              <input type="hidden" id="rkVideo">
+              <input type="file" id="rkVideoFile" accept="video/mp4,video/webm,video/quicktime,video/*" onchange="uploadVideoAsset(this, 'rkVideo', 'rkVideoPreview', 'rkVideoStatus', 'rkVideoClearBtn')">
+              <div id="rkVideoStatus" style="font-size:0.78rem; color:var(--text-muted); margin-top:0.3rem;">Belum ada video dipilih</div>
+              <video id="rkVideoPreview" controls playsinline preload="metadata" style="display:none; width:100%; max-height:180px; border-radius:10px; margin-top:0.5rem; background:#1c120b;"></video>
+              <button type="button" id="rkVideoClearBtn" class="btn btn-sm btn-secondary" style="display:none; margin-top:0.4rem;" onclick="clearUploadedVideo('rkVideo', 'rkVideoFile', 'rkVideoPreview', 'rkVideoStatus', 'rkVideoClearBtn')">🗑 Hapus Video</button>
             </div>
           </div>
           <div class="form-group" style="margin-bottom:1rem;">
@@ -528,7 +536,7 @@
     <section class="panel" id="panel-booking">
       <div class="card">
         <div class="card-header">
-          <h2>⚙️ Pengaturan Tautan TikTok, Kontak WA & Fonnte WA Otomatis</h2>
+          <h2>⚙️ Pengaturan Tautan TikTok & Kontak Pengelola</h2>
         </div>
         <form onsubmit="saveSettings(event)">
           <div class="form-grid">
@@ -537,19 +545,8 @@
               <input type="url" id="setTiktok" placeholder="https://www.tiktok.com/@akun_anda" required>
             </div>
             <div class="form-group">
-              <label>Nomor WhatsApp Owner (format 628...)</label>
+              <label>Nomor Kontak Owner (format 628...)</label>
               <input type="text" id="setWa" placeholder="6282313736013" required>
-            </div>
-            <div class="form-group">
-              <label>Aktifkan WA Otomatis (Fonnte)</label>
-              <select id="setFonnteEnabled">
-                <option value="false">Nonaktif (Simulasi Log)</option>
-                <option value="true">Aktif (Kirim WA Otomatis via Fonnte)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>API Token Fonnte (kosongkan jika tidak diubah)</label>
-              <input type="password" id="setFonnteToken" placeholder="Tempel Token API dari fonnte.com">
             </div>
           </div>
           <button type="submit" class="btn">💾 Simpan & Terapkan Pengaturan</button>
@@ -634,7 +631,7 @@
       document.getElementById("stH3").textContent = d.stats.h3_alerts;
 
       document.getElementById("h3StatusInfo").innerHTML =
-        `Status Integrasi: <strong>In-App</strong> ✅ | <strong>Fonnte WA</strong> ${d.fonnte_enabled ? '✅ Aktif' : '⚙️ Siap diisi token di Pengaturan'}`;
+        `Status Pengingat: <strong>In-App Dashboard</strong> ✅ | <strong>WhatsApp Manual 1-Klik</strong> ✅`;
 
       // Populate select options
       const roomSel = document.getElementById("tRoomId");
@@ -689,6 +686,9 @@
       // Render Rooms
       document.getElementById("roomsBody").innerHTML = d.rooms.map(r => {
         const prop = r.property_type === "ruko" ? `🏢 Ruko (${r.ruko_name || ''})` : "🏠 Kost";
+        const videoPreviewHtml = r.video_url
+          ? `<video controls muted playsinline preload="metadata" src="${r.video_url}" style="width:170px; height:96px; border-radius:8px; background:#1c120b; object-fit:cover; display:block;"></video>`
+          : `<span style="font-size:0.8rem; color:var(--text-muted);">Belum ada video</span>`;
         return `
           <tr>
             <td>#${r.id}</td>
@@ -696,11 +696,11 @@
             <td><strong>${r.name}</strong><br><small>${r.room_type}</small></td>
             <td>${formatRupiah(r.price)}</td>
             <td><span class="pill pill-${r.status}">${r.status}</span></td>
-            <td><code style="font-size:0.75rem;">${r.video_url || '(kosong)'}</code></td>
+            <td>${videoPreviewHtml}</td>
             <td>
               <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
                 <button class="btn btn-sm btn-secondary" onclick="editRoom(${r.id})">Edit</button>
-                <a href="/room.html?id=${r.id}" target="_blank" class="btn btn-sm" style="text-decoration:none;">Video</a>
+                <a href="/room.html?id=${r.id}" target="_blank" class="btn btn-sm" style="text-decoration:none;">Buka Detail</a>
                 <button class="btn btn-sm btn-danger" onclick="deleteRoom(${r.id})">Hapus</button>
               </div>
             </td>
@@ -757,10 +757,6 @@
       if (d.settings) {
         document.getElementById("setTiktok").value = d.settings.tiktok_url || "";
         document.getElementById("setWa").value = d.settings.owner_whatsapp || "";
-      }
-      document.getElementById("setFonnteEnabled").value = d.fonnte_enabled ? "true" : "false";
-      if (d.fonnte_token_set) {
-        document.getElementById("setFonnteToken").placeholder = "Token sudah tersimpan (isi jika ingin ganti)";
       }
     }
 
@@ -831,6 +827,56 @@
       }
     }
 
+    function showVideoPreview(previewId, statusId, clearBtnId, videoSrc, labelText) {
+      const preview = document.getElementById(previewId);
+      const statusEl = document.getElementById(statusId);
+      const clearBtn = document.getElementById(clearBtnId);
+      if (videoSrc) {
+        preview.src = videoSrc;
+        preview.style.display = "block";
+        clearBtn.style.display = "inline-block";
+        statusEl.textContent = labelText || "Video siap diputar";
+      } else {
+        preview.removeAttribute("src");
+        preview.load();
+        preview.style.display = "none";
+        clearBtn.style.display = "none";
+        statusEl.textContent = "Belum ada video dipilih";
+      }
+    }
+
+    function clearUploadedVideo(hiddenId, fileInputId, previewId, statusId, clearBtnId) {
+      document.getElementById(hiddenId).value = "";
+      document.getElementById(fileInputId).value = "";
+      showVideoPreview(previewId, statusId, clearBtnId, "", "");
+    }
+
+    async function uploadVideoAsset(fileInput, hiddenId, previewId, statusId, clearBtnId) {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+
+      const localObjUrl = URL.createObjectURL(file);
+      showVideoPreview(previewId, statusId, clearBtnId, localObjUrl, `⏳ Mengunggah ${file.name}...`);
+
+      try {
+        const res = await fetch(`/api/owner/upload-video?filename=${encodeURIComponent(file.name)}`, {
+          method: "POST",
+          headers: { "Content-Type": file.type || "application/octet-stream" },
+          body: file
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showVideoPreview(previewId, statusId, clearBtnId, localObjUrl, `⚠️ ${data.error || "Gagal mengunggah video."}`);
+          return;
+        }
+        document.getElementById(hiddenId).value = data.video_url;
+        showVideoPreview(previewId, statusId, clearBtnId, data.video_url, `✅ Video terunggah (${file.name})`);
+        showToast("Video berhasil diunggah dan siap di-preview!");
+      } catch (err) {
+        showVideoPreview(previewId, statusId, clearBtnId, localObjUrl, "⚠️ Gagal menghubungi server saat upload video.");
+      }
+    }
+
     function editRoom(id) {
       const r = overviewData.rooms.find(x => x.id === id);
       if (!r) return;
@@ -845,6 +891,8 @@
       document.getElementById("rStatus").value = r.status;
       document.getElementById("rFloor").value = r.floor || "Lantai 1";
       document.getElementById("rVideo").value = r.video_url || "";
+      document.getElementById("rVideoFile").value = "";
+      showVideoPreview("rVideoPreview", "rVideoStatus", "rVideoClearBtn", r.video_url || "", r.video_url ? "✅ Video tersimpan (klik Play untuk preview)" : "");
       document.getElementById("rFeatures").value = (r.features || []).join("\n");
       document.getElementById("rDesc").value = r.description || "";
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -853,6 +901,8 @@
     function resetRoomForm() {
       document.getElementById("roomForm").reset();
       document.getElementById("editRoomId").value = "";
+      document.getElementById("rVideo").value = "";
+      showVideoPreview("rVideoPreview", "rVideoStatus", "rVideoClearBtn", "", "");
       document.getElementById("roomFormTitle").textContent = "➕ Tambah Kamar Baru (Kost / Ruko)";
       toggleRukoSelect();
     }
@@ -914,6 +964,7 @@
       if (res.ok) {
         showToast("Ruko baru berhasil ditambahkan!");
         e.target.reset();
+        clearUploadedVideo("rkVideo", "rkVideoFile", "rkVideoPreview", "rkVideoStatus", "rkVideoClearBtn");
         loadOverview();
       }
     }
@@ -943,14 +994,11 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           tiktok_url: document.getElementById("setTiktok").value.trim(),
-          owner_whatsapp: document.getElementById("setWa").value.trim(),
-          fonnte_enabled: document.getElementById("setFonnteEnabled").value === "true",
-          fonnte_api_token: document.getElementById("setFonnteToken").value.trim()
+          owner_whatsapp: document.getElementById("setWa").value.trim()
         })
       });
       if (res.ok) {
-        document.getElementById("setFonnteToken").value = "";
-        showToast("Pengaturan TikTok, WA & Fonnte berhasil disimpan!");
+        showToast("Pengaturan TikTok & kontak berhasil disimpan!");
         loadOverview();
       }
     }
