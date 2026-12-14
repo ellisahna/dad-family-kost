@@ -14,7 +14,18 @@ from unittest.mock import patch
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app import KostAppHandler
-from db import add_one_month, compute_next_due_from_checkin, get_connection, init_db
+from db import (
+    _DbRow,
+    _PgConnectionWrapper,
+    add_one_month,
+    compute_next_due_from_checkin,
+    ensure_db_initialized,
+    get_connection,
+    init_db,
+    is_postgres_target,
+    prepare_pg_connect_args,
+    translate_sql_for_postgres,
+)
 from notifier import run_h3_reminder_check
 
 
@@ -384,6 +395,87 @@ class DADFamilyKostTests(unittest.TestCase):
         self.assertEqual(updated["name"], "Kamar 1 Updated")
         self.assertEqual(updated["price"], 650000)
         self.assertEqual(updated["video_url"], "public/assets/videos/review-type-2-lantai-atas.mp4")
+
+    def test_postgres_supabase_translation_and_pooler_config(self) -> None:
+        self.assertTrue(is_postgres_target("postgres://user:pass@aws-0.pooler.supabase.com:6543/postgres"))
+        self.assertTrue(is_postgres_target("postgresql://user:pass@localhost:5432/db"))
+        self.assertFalse(is_postgres_target(self.db_path))
+
+        dsn, kwargs = prepare_pg_connect_args("postgres://postgres.abc:secret@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres")
+        self.assertTrue(dsn.startswith("postgresql://"))
+        self.assertEqual(kwargs.get("sslmode"), "require")
+        self.assertIsNone(kwargs.get("prepare_threshold"))
+
+        local_dsn, local_kwargs = prepare_pg_connect_args("postgresql://postgres:pass@localhost:5432/postgres")
+        self.assertEqual(local_dsn, "postgresql://postgres:pass@localhost:5432/postgres")
+        self.assertNotIn("sslmode", local_kwargs)
+
+        row = _DbRow([("id", 7), ("name", "Kamar 1")])
+        self.assertEqual(row["id"], 7)
+        self.assertEqual(row[0], 7)
+        self.assertEqual(dict(row), {"id": 7, "name": "Kamar 1"})
+
+        # Verify SQL translation handles ?, quotes, datetime, ON CONFLICT, and RETURNING id
+        sql_ins, exp_id = translate_sql_for_postgres(
+            "INSERT INTO bookings (room_id, customer_name, notes) VALUES (?, ?, 'halo?')"
+        )
+        self.assertTrue(exp_id)
+        self.assertIn("VALUES (%s, %s, 'halo?') RETURNING id", sql_ins)
+
+        sql_set, exp_set = translate_sql_for_postgres("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)")
+        self.assertFalse(exp_set)
+        self.assertIn("ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", sql_set)
+
+        sql_ign, exp_ign = translate_sql_for_postgres("INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)")
+        self.assertFalse(exp_ign)
+        self.assertIn("ON CONFLICT (key) DO NOTHING", sql_ign)
+
+        sql_upd, exp_upd = translate_sql_for_postgres(
+            "UPDATE tenancies SET updated_at = datetime('now', 'localtime') WHERE id = ?"
+        )
+        self.assertFalse(exp_upd)
+        self.assertIn("TO_CHAR(NOW() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS')", sql_upd)
+        self.assertTrue(sql_upd.endswith("WHERE id = %s"))
+
+        # Verify _PgConnectionWrapper captures RETURNING id cleanly
+        executed = []
+
+        class _FakeCur:
+            rowcount = 1
+
+            def execute(self, q, params=None):
+                executed.append((q, params))
+
+            def fetchone(self):
+                return _DbRow([("id", 42)])
+
+            def fetchall(self):
+                return []
+
+        class _FakeRawConn:
+            def cursor(self):
+                return _FakeCur()
+
+            def commit(self):
+                pass
+
+            def rollback(self):
+                pass
+
+            def close(self):
+                pass
+
+        pg_conn = _PgConnectionWrapper(_FakeRawConn())
+        cur = pg_conn.execute("INSERT INTO bookings (customer_name) VALUES (?)", ("Andi",))
+        self.assertEqual(cur.lastrowid, 42)
+        self.assertEqual(executed[0][1], ("Andi",))
+
+        # Verify ensure_db_initialized caches Postgres target after first init
+        pg_url = "postgresql://postgres.test:pw@aws-0.pooler.supabase.com:6543/postgres"
+        with patch("db.init_db") as mock_init:
+            ensure_db_initialized(pg_url)
+            ensure_db_initialized(pg_url)
+            mock_init.assert_called_once_with(pg_url)
 
 
 if __name__ == "__main__":

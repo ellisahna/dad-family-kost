@@ -22,6 +22,7 @@ from db import (
     IS_VERCEL,
     add_one_month,
     compute_next_due_from_checkin,
+    ensure_db_initialized,
     get_connection,
     get_session_secret,
     hash_password,
@@ -118,6 +119,16 @@ def _row_to_room_dict(row) -> dict:
     }
 
 
+def _to_optional_int(value) -> int | None:
+    """Safely coerce an ID value to int or None (prevents empty strings in PostgreSQL)."""
+    if value in (None, "", False):
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def _compute_due_meta(next_due_str: str, payment_status: str) -> dict:
     try:
         due = parse_iso_date(next_due_str)
@@ -144,8 +155,8 @@ class KostAppHandler(BaseHTTPRequestHandler):
     @property
     def db_path(self) -> str:
         path = getattr(getattr(self, "server", None), "db_path", DEFAULT_DB_PATH)
-        if IS_VERCEL and not os.path.exists(path):
-            init_db(path)
+        if IS_VERCEL:
+            return ensure_db_initialized(path)
         return path
 
     def log_message(self, format: str, *args) -> None:
@@ -710,7 +721,7 @@ class KostAppHandler(BaseHTTPRequestHandler):
             for rk in ruko_rows:
                 r_rooms = conn.execute(
                     """
-                    SELECT r.*, ? AS ruko_name
+                    SELECT r.*, CAST(? AS TEXT) AS ruko_name
                     FROM rooms r
                     WHERE r.property_type = 'ruko' AND r.ruko_id = ?
                     ORDER BY r.id ASC
@@ -793,7 +804,7 @@ class KostAppHandler(BaseHTTPRequestHandler):
     def _handle_create_booking(self, body: dict) -> None:
         customer_name = (body.get("customer_name") or "").strip()
         customer_phone = (body.get("customer_phone") or "").strip()
-        room_id = body.get("room_id")
+        room_id = _to_optional_int(body.get("room_id"))
         planned_check_in = (body.get("planned_check_in") or "").strip()
         notes = (body.get("notes") or "").strip()
 
@@ -1061,7 +1072,7 @@ class KostAppHandler(BaseHTTPRequestHandler):
             self._send_json(400, {"error": "Tipe properti harus 'kost' atau 'ruko'."})
             return
 
-        ruko_id = body.get("ruko_id") or None
+        ruko_id = _to_optional_int(body.get("ruko_id"))
         if property_type == "ruko" and not ruko_id:
             self._send_json(400, {"error": "Kamar Ruko wajib dihubungkan ke salah satu Ruko."})
             return
@@ -1129,7 +1140,7 @@ class KostAppHandler(BaseHTTPRequestHandler):
                 self._send_json(400, {"error": "Kategori properti harus 'kost' atau 'ruko'."})
                 return
 
-            ruko_id = body.get("ruko_id", existing["ruko_id"])
+            ruko_id = _to_optional_int(body["ruko_id"]) if "ruko_id" in body else existing["ruko_id"]
             if property_type == "kost":
                 ruko_id = None
             else:
@@ -1273,12 +1284,12 @@ class KostAppHandler(BaseHTTPRequestHandler):
             conn.close()
 
     def _handle_owner_create_tenancy(self, body: dict) -> None:
-        room_id = body.get("room_id")
+        room_id = _to_optional_int(body.get("room_id"))
         tenant_name = (body.get("tenant_name") or "").strip()
         tenant_phone = (body.get("tenant_phone") or "").strip()
         tenant_email = (body.get("tenant_email") or "").strip()
         check_in_date = (body.get("check_in_date") or datetime.date.today().isoformat()).strip()
-        user_id = body.get("user_id") or None
+        user_id = _to_optional_int(body.get("user_id"))
         payment_status = body.get("payment_status", "Belum Bayar")
         notes = (body.get("notes") or "").strip()
 

@@ -6,18 +6,46 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import sqlite3
 import tempfile
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
-DEFAULT_DB_PATH = (
-    os.path.join(tempfile.gettempdir(), "dad_family_kost.db")
-    if IS_VERCEL
-    else os.path.join(BASE_DIR, "dad_family_kost.db")
-)
 CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
+
+_INITIALIZED_TARGETS: set[str] = set()
+_ID_TABLES = ("users", "rukos", "rooms", "tenancies", "bookings", "notifications")
+
+
+def get_database_url() -> str:
+    """Return configured PostgreSQL/Supabase connection string from environment, if any."""
+    raw = (os.environ.get("DATABASE_URL") or "").strip()
+    if raw.startswith("postgres://"):
+        return "postgresql://" + raw[len("postgres://") :]
+    return raw
+
+
+def is_postgres_target(target: str | None) -> bool:
+    """Return True when target is a PostgreSQL connection URI."""
+    if not target:
+        return False
+    lowered = target.strip().lower()
+    return lowered.startswith("postgres://") or lowered.startswith("postgresql://")
+
+
+def get_default_db_target() -> str:
+    """Resolve active database target: DATABASE_URL (Supabase/Postgres) or local/tmp SQLite path."""
+    db_url = get_database_url()
+    if db_url:
+        return db_url
+    if IS_VERCEL:
+        return os.path.join(tempfile.gettempdir(), "dad_family_kost.db")
+    return os.path.join(BASE_DIR, "dad_family_kost.db")
+
+
+DEFAULT_DB_PATH = get_default_db_target()
 
 
 def load_config(config_path: str = CONFIG_PATH) -> dict:
@@ -59,9 +87,169 @@ def load_config(config_path: str = CONFIG_PATH) -> dict:
     return defaults
 
 
-def get_connection(db_path: str = DEFAULT_DB_PATH) -> sqlite3.Connection:
-    """Open a SQLite connection with row_factory and foreign keys enabled."""
-    conn = sqlite3.connect(db_path, check_same_thread=False)
+class _DbRow(dict):
+    """Dict row that also supports integer positional indexing like sqlite3.Row."""
+
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return list(self.values())[key]
+        return super().__getitem__(key)
+
+
+def _pg_row_factory(cursor):
+    """Build a psycopg row factory returning _DbRow instances."""
+    cols = [desc.name for desc in (cursor.description or [])]
+
+    def make_row(values):
+        return _DbRow(zip(cols, values))
+
+    return make_row
+
+
+def prepare_pg_connect_args(dsn: str) -> tuple[str, dict]:
+    """Normalize PostgreSQL URI and return connection kwargs compatible with Supabase poolers."""
+    normalized = dsn.strip()
+    if normalized.startswith("postgres://"):
+        normalized = "postgresql://" + normalized[len("postgres://") :]
+
+    kwargs: dict = {
+        "row_factory": _pg_row_factory,
+        # Required for Supabase Transaction Pooler (PgBouncer on port 6543)
+        "prepare_threshold": None,
+    }
+    lowered = normalized.lower()
+    is_local = "localhost" in lowered or "127.0.0.1" in lowered
+    if "sslmode=" not in lowered and not is_local:
+        kwargs["sslmode"] = "require"
+    return normalized, kwargs
+
+
+def _replace_qmark_outside_quotes(sql: str) -> str:
+    """Replace SQLite '?' positional placeholders with PostgreSQL '%s' outside string literals."""
+    out: list[str] = []
+    in_single_quote = False
+    i = 0
+    length = len(sql)
+    while i < length:
+        ch = sql[i]
+        if ch == "'":
+            out.append(ch)
+            if in_single_quote and i + 1 < length and sql[i + 1] == "'":
+                out.append("'")
+                i += 2
+                continue
+            in_single_quote = not in_single_quote
+        elif ch == "?" and not in_single_quote:
+            out.append("%s")
+        else:
+            out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def translate_sql_for_postgres(sql: str) -> tuple[str, bool]:
+    """Translate SQLite-flavored SQL statements to PostgreSQL and flag RETURNING id inserts."""
+    translated = sql.strip().rstrip(";")
+
+    translated = re.sub(
+        r"datetime\(\s*'now'\s*,\s*'localtime'\s*\)",
+        "TO_CHAR(NOW() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS')",
+        translated,
+        flags=re.IGNORECASE,
+    )
+
+    translated = re.sub(
+        r"INSERT\s+OR\s+IGNORE\s+INTO\s+settings\s*\(\s*key\s*,\s*value\s*\)\s*VALUES\s*\(\s*\?\s*,\s*\?\s*\)",
+        "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO NOTHING",
+        translated,
+        flags=re.IGNORECASE,
+    )
+    translated = re.sub(
+        r"INSERT\s+OR\s+REPLACE\s+INTO\s+settings\s*\(\s*key\s*,\s*value\s*\)\s*VALUES\s*\(\s*\?\s*,\s*\?\s*\)",
+        "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+        translated,
+        flags=re.IGNORECASE,
+    )
+
+    translated = _replace_qmark_outside_quotes(translated)
+
+    expects_id = False
+    insert_match = re.match(r"INSERT\s+INTO\s+([a-zA-Z_][a-zA-Z0-9_]*)\b", translated, flags=re.IGNORECASE)
+    if insert_match:
+        table_name = insert_match.group(1).lower()
+        upper_sql = translated.upper()
+        if table_name in _ID_TABLES and "RETURNING" not in upper_sql and "ON CONFLICT" not in upper_sql:
+            translated = f"{translated} RETURNING id"
+            expects_id = True
+
+    return translated, expects_id
+
+
+class _PgCursorWrapper:
+    """Thin cursor wrapper exposing lastrowid consistently with sqlite3.Cursor."""
+
+    def __init__(self, raw_cursor, lastrowid: int | None = None) -> None:
+        self._cur = raw_cursor
+        self.lastrowid = lastrowid
+
+    def fetchone(self):
+        return self._cur.fetchone()
+
+    def fetchall(self):
+        return self._cur.fetchall()
+
+    @property
+    def rowcount(self) -> int:
+        return self._cur.rowcount
+
+
+class _PgConnectionWrapper:
+    """Thin connection wrapper providing sqlite3.Connection-compatible execute/executescript."""
+
+    def __init__(self, raw_conn) -> None:
+        self._conn = raw_conn
+
+    def execute(self, sql: str, params=()) -> _PgCursorWrapper:
+        pg_sql, expects_id = translate_sql_for_postgres(sql)
+        cur = self._conn.cursor()
+        if params:
+            cur.execute(pg_sql, tuple(params))
+        else:
+            cur.execute(pg_sql)
+        last_id = None
+        if expects_id:
+            row = cur.fetchone()
+            if row is not None:
+                last_id = row["id"] if isinstance(row, dict) else row[0]
+        return _PgCursorWrapper(cur, last_id)
+
+    def executescript(self, sql_script: str) -> None:
+        cur = self._conn.cursor()
+        for stmt in sql_script.split(";"):
+            cleaned = stmt.strip()
+            if cleaned:
+                cur.execute(cleaned)
+
+    def commit(self) -> None:
+        self._conn.commit()
+
+    def rollback(self) -> None:
+        self._conn.rollback()
+
+    def close(self) -> None:
+        self._conn.close()
+
+
+def get_connection(db_path: str | None = None):
+    """Open a SQLite or PostgreSQL/Supabase connection depending on the target."""
+    target = db_path if db_path is not None else get_default_db_target()
+    if is_postgres_target(target):
+        import psycopg
+
+        dsn, kwargs = prepare_pg_connect_args(target)
+        return _PgConnectionWrapper(psycopg.connect(dsn, **kwargs))
+
+    conn = sqlite3.connect(target, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
     return conn
@@ -118,12 +306,106 @@ def compute_next_due_from_checkin(check_in_str: str, reference_date: datetime.da
     return due.isoformat()
 
 
-def init_db(db_path: str = DEFAULT_DB_PATH) -> None:
+PG_SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS users (
+    id SERIAL PRIMARY KEY,
+    username TEXT NOT NULL UNIQUE,
+    full_name TEXT NOT NULL,
+    email TEXT,
+    phone TEXT,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL CHECK (role IN ('owner', 'customer')),
+    created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS')
+);
+
+CREATE TABLE IF NOT EXISTS rukos (
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    address TEXT NOT NULL,
+    description TEXT,
+    floor_info TEXT,
+    video_url TEXT,
+    status TEXT NOT NULL DEFAULT 'Tersedia' CHECK (status IN ('Tersedia', 'Penuh')),
+    created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS')
+);
+
+CREATE TABLE IF NOT EXISTS rooms (
+    id SERIAL PRIMARY KEY,
+    property_type TEXT NOT NULL CHECK (property_type IN ('kost', 'ruko')),
+    ruko_id INTEGER REFERENCES rukos(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    room_type TEXT NOT NULL,
+    price INTEGER NOT NULL,
+    features_json TEXT NOT NULL DEFAULT '[]',
+    status TEXT NOT NULL DEFAULT 'Tersedia' CHECK (status IN ('Tersedia', 'Dipesan', 'Terisi')),
+    video_url TEXT,
+    fallback_image TEXT,
+    floor TEXT DEFAULT 'Lantai 1',
+    description TEXT,
+    created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS')
+);
+
+CREATE TABLE IF NOT EXISTS tenancies (
+    id SERIAL PRIMARY KEY,
+    room_id INTEGER NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
+    user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    tenant_name TEXT NOT NULL,
+    tenant_phone TEXT NOT NULL,
+    tenant_email TEXT,
+    check_in_date TEXT NOT NULL,
+    next_due_date TEXT NOT NULL,
+    monthly_rent INTEGER NOT NULL,
+    payment_status TEXT NOT NULL DEFAULT 'Belum Bayar'
+        CHECK (payment_status IN ('Lunas', 'Belum Bayar', 'Menunggu Verifikasi')),
+    is_active INTEGER NOT NULL DEFAULT 1,
+    notes TEXT,
+    created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS'),
+    updated_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS')
+);
+
+CREATE TABLE IF NOT EXISTS bookings (
+    id SERIAL PRIMARY KEY,
+    room_id INTEGER REFERENCES rooms(id) ON DELETE SET NULL,
+    customer_name TEXT NOT NULL,
+    customer_phone TEXT NOT NULL,
+    planned_check_in TEXT,
+    notes TEXT,
+    status TEXT NOT NULL DEFAULT 'Baru'
+        CHECK (status IN ('Baru', 'Diproses', 'Disetujui', 'Ditolak')),
+    created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS')
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    tenancy_id INTEGER REFERENCES tenancies(id) ON DELETE CASCADE,
+    channel TEXT NOT NULL CHECK (channel IN ('in_app', 'whatsapp', 'email')),
+    recipient TEXT,
+    title TEXT NOT NULL,
+    message TEXT NOT NULL,
+    due_date TEXT,
+    reminder_type TEXT NOT NULL DEFAULT 'H-3',
+    status TEXT NOT NULL DEFAULT 'unread',
+    created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS')
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+"""
+
+
+def init_db(db_path: str | None = None) -> None:
     """Create database tables if they do not exist and seed initial data if empty."""
-    conn = get_connection(db_path)
+    target = db_path if db_path is not None else get_default_db_target()
+    conn = get_connection(target)
     try:
-        conn.executescript(
-            """
+        if is_postgres_target(target):
+            conn.executescript(PG_SCHEMA_SQL)
+        else:
+            conn.executescript(
+                """
             CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 username TEXT NOT NULL UNIQUE,
@@ -211,14 +493,14 @@ def init_db(db_path: str = DEFAULT_DB_PATH) -> None:
                 value TEXT NOT NULL
             );
             """
-        )
+            )
 
         # Ensure app_secret exists for signing session cookies
         secret_row = conn.execute("SELECT value FROM settings WHERE key = 'session_secret'").fetchone()
         if not secret_row:
             conn.execute(
-                "INSERT INTO settings (key, value) VALUES ('session_secret', ?)",
-                (secrets.token_hex(32),),
+                "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
+                ("session_secret", secrets.token_hex(32)),
             )
 
         cfg = load_config()
@@ -238,7 +520,7 @@ def init_db(db_path: str = DEFAULT_DB_PATH) -> None:
         conn.close()
 
 
-def _seed_initial_data(conn: sqlite3.Connection) -> None:
+def _seed_initial_data(conn) -> None:
     """Seed initial Owner, Customer, 6 Kost rooms, 1 Ruko with 3 rooms, and sample H-3 tenancy."""
     # 1. Users
     conn.execute(
@@ -441,17 +723,32 @@ def _seed_initial_data(conn: sqlite3.Connection) -> None:
     )
 
 
-def get_session_secret(db_path: str = DEFAULT_DB_PATH) -> str:
+def ensure_db_initialized(db_path: str | None = None) -> str:
+    """Initialize schema & seed once per cold-start/target and return resolved target."""
+    target = db_path if db_path is not None else get_default_db_target()
+    if target not in _INITIALIZED_TARGETS or (not is_postgres_target(target) and not os.path.exists(target)):
+        init_db(target)
+        _INITIALIZED_TARGETS.add(target)
+    return target
+
+
+def get_session_secret(db_path: str | None = None) -> str:
     """Read HMAC secret used for cookie sessions."""
     env_secret = os.environ.get("SESSION_SECRET", "").strip()
     if env_secret:
         return env_secret
-    if IS_VERCEL:
+    target = db_path if db_path is not None else get_default_db_target()
+    if IS_VERCEL and not is_postgres_target(target):
         seed = os.environ.get("VERCEL_PROJECT_ID", "dad-family-kost") + "|dfk-vercel-session-v1"
         return hashlib.sha256(seed.encode("utf-8")).hexdigest()
-    conn = get_connection(db_path)
+    conn = get_connection(target)
     try:
         row = conn.execute("SELECT value FROM settings WHERE key = 'session_secret'").fetchone()
-        return row["value"] if row else "dev-fallback-secret"
+        if row:
+            return row["value"]
+        if IS_VERCEL:
+            seed = os.environ.get("VERCEL_PROJECT_ID", "dad-family-kost") + "|dfk-vercel-session-v1"
+            return hashlib.sha256(seed.encode("utf-8")).hexdigest()
+        return "dev-fallback-secret"
     finally:
         conn.close()
