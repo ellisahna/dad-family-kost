@@ -57,12 +57,12 @@
     }
 
     /* ========================================================== */
-    /* 🏛️ NAVBAR                                                  */
+    /* 🏛️ NAVBAR (COVE-STYLE CLEAN STICKY)                        */
     /* ========================================================== */
     header {
-      background-color: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
-      box-shadow: 0 2px 15px rgba(54, 34, 20, 0.05);
+      background-color: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 1px 0 var(--border-soft);
       position: sticky;
       top: 0;
       z-index: 1000;
@@ -70,9 +70,9 @@
     }
 
     .nav-container {
-      max-width: 1160px;
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 1rem 1.5rem;
+      padding: 0.85rem 1.5rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -88,16 +88,6 @@
       align-items: center;
       gap: 0.55rem;
       white-space: nowrap;
-    }
-
-    .logo-badge {
-      background: var(--cream-surface);
-      color: var(--medium-brown);
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 0.2rem 0.6rem;
-      border-radius: 20px;
-      border: 1px solid var(--border-warm);
     }
 
     .nav-links {
@@ -120,12 +110,17 @@
       color: var(--caramel-accent);
     }
 
+    section[id],
+    #lokasi {
+      scroll-margin-top: 84px;
+    }
+
     .btn-nav-outline {
       border: 1.5px solid var(--border-warm);
-      background: var(--cream-card);
+      background: var(--white);
       color: var(--primary-brown) !important;
-      padding: 0.5rem 0.95rem;
-      border-radius: 10px;
+      padding: 0.52rem 1.05rem;
+      border-radius: 999px;
       font-weight: 700 !important;
     }
 
@@ -137,13 +132,13 @@
     .btn-nav {
       background: var(--primary-brown);
       color: var(--white) !important;
-      padding: 0.55rem 1.1rem;
-      border-radius: 10px;
-      font-weight: 600 !important;
+      padding: 0.56rem 1.25rem;
+      border-radius: 999px;
+      font-weight: 700 !important;
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      box-shadow: 0 4px 12px rgba(84, 56, 36, 0.2);
+      box-shadow: 0 4px 12px rgba(84, 56, 36, 0.18);
       transition: all 0.25s ease;
     }
 
@@ -164,42 +159,22 @@
     }
 
     /* ========================================================== */
-    /* 🌟 HERO SECTION + CHIBI ANIMATION STAGE                    */
+    /* 🌟 HERO SECTION (COVE-STYLE + MASKOT TRANSPARAN ATAS)      */
     /* ========================================================== */
     .hero {
       position: relative;
       background:
-        radial-gradient(circle at 15% 15%, rgba(12, 159, 245, 0.08) 0%, transparent 40%),
-        radial-gradient(circle at 85% 20%, rgba(184, 131, 84, 0.14) 0%, transparent 45%),
-        linear-gradient(180deg, #faf5ee 0%, #fcf9f5 55%, #f4ecdf 100%);
-      padding: 2.5rem 1.5rem 3.4rem;
+        linear-gradient(180deg, rgba(252, 249, 245, 0.22) 0%, rgba(252, 249, 245, 0.56) 54%, rgba(244, 236, 223, 0.94) 100%),
+        url('images/hero-city-vibes.jpg') center/cover no-repeat;
+      padding: 2.2rem 1.5rem 4.8rem;
       text-align: center;
       border-bottom: 1px solid var(--border-soft);
       overflow: hidden;
     }
 
-    .hero::before {
-      content: "";
-      position: absolute;
-      width: 420px;
-      height: 420px;
-      top: -160px;
-      left: -120px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(5, 215, 219, 0.08) 0%, transparent 70%);
-      pointer-events: none;
-    }
-
+    .hero::before,
     .hero::after {
-      content: "";
-      position: absolute;
-      width: 460px;
-      height: 460px;
-      bottom: -200px;
-      right: -130px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(184, 131, 84, 0.1) 0%, transparent 70%);
-      pointer-events: none;
+      display: none;
     }
 
     .hero-content {
@@ -238,18 +213,8 @@
       font-size: 1.42rem;
       font-style: italic;
       color: var(--caramel-accent);
-      margin-bottom: 0.95rem;
+      margin-bottom: 1.5rem;
       display: block;
-    }
-
-    .hero p {
-      font-size: 1.04rem;
-      color: var(--text-muted);
-      margin-bottom: 1.75rem;
-      line-height: 1.75;
-      max-width: 700px;
-      margin-left: auto;
-      margin-right: auto;
     }
 
     .hero-actions {
@@ -266,11 +231,11 @@
       background: var(--primary-brown);
       color: var(--white);
       font-weight: 700;
-      font-size: 0.98rem;
-      padding: 0.88rem 1.65rem;
-      border-radius: 12px;
+      font-size: 0.96rem;
+      padding: 0.88rem 1.75rem;
+      border-radius: 999px;
       text-decoration: none;
-      box-shadow: 0 6px 18px rgba(84, 56, 36, 0.25);
+      box-shadow: 0 8px 20px rgba(84, 56, 36, 0.22);
       transition: all 0.25s ease;
     }
 
@@ -283,12 +248,12 @@
       display: inline-flex;
       align-items: center;
       gap: 0.55rem;
-      background: var(--white);
+      background: rgba(255, 255, 255, 0.92);
       color: var(--primary-brown);
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       padding: 0.88rem 1.65rem;
-      border-radius: 12px;
+      border-radius: 999px;
       text-decoration: none;
       border: 1.5px solid var(--border-warm);
       box-shadow: var(--shadow-sm);
@@ -302,62 +267,41 @@
     }
 
     /* ========================================================== */
-    /* 🧸 ANIMASI MASKOT RESMI DAD FAMILY KOST (TOP HERO SHOWCASE)*/
+    /* 🧸 ANIMASI MASKOT (TRANSPARAN SETENGAH DARI BAGIAN ATAS)   */
     /* ========================================================== */
     .chibi-stage {
       position: relative;
-      margin: 0 auto 1.75rem;
-      max-width: 680px;
-      background: linear-gradient(165deg, #ffffff 0%, #fffdf9 62%, #f7efe3 100%);
-      border: 1.5px solid #e6d7c3;
-      border-radius: 28px;
+      margin: 0 auto 1.25rem;
+      width: 100%;
+      max-width: 620px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.14) 50%,
+        rgba(255, 253, 249, 0.72) 76%,
+        rgba(255, 253, 249, 0.9) 100%
+      );
+      border: none;
+      border-bottom: 1.5px solid rgba(219, 205, 189, 0.85);
+      border-radius: 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px 28px 18px;
-      box-shadow:
-        0 20px 44px -14px rgba(54, 34, 20, 0.14),
-        0 6px 18px -4px rgba(12, 159, 245, 0.08);
+      padding: 6px 22px 8px;
+      box-shadow: 0 16px 32px -16px rgba(54, 34, 20, 0.18);
       overflow: hidden;
       transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
 
-    .chibi-stage::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 5px;
-      background: linear-gradient(90deg, #05d7db 0%, #0c9ff5 35%, #b88354 72%, #543824 100%);
-    }
-
     .chibi-stage:hover {
       transform: translateY(-2px);
-      box-shadow:
-        0 24px 50px -14px rgba(54, 34, 20, 0.18),
-        0 8px 22px -4px rgba(12, 159, 245, 0.12);
-    }
-
-    .mascot-welcome-ribbon {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      background: rgba(244, 236, 223, 0.85);
-      color: var(--primary-brown);
-      border: 1px solid var(--border-warm);
-      padding: 0.3rem 0.9rem;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      margin-bottom: 0.45rem;
+      box-shadow: 0 20px 38px -16px rgba(54, 34, 20, 0.22);
     }
 
     .mascot-logo-svg {
       width: 100%;
-      max-width: 590px;
+      max-width: 560px;
       height: auto;
       display: block;
       overflow: visible;
@@ -447,109 +391,174 @@
       96% { transform: scaleY(0.1); }
     }
 
-    .hero-features-bar {
-      margin-top: 2.1rem;
-      display: flex;
-      justify-content: center;
-      gap: 0.85rem;
-      flex-wrap: wrap;
-      padding-top: 1.5rem;
-      border-top: 1px dashed var(--border-warm);
+    /* ========================================================== */
+    /* 🔍 FLOATING SEARCH / FILTER WIDGET (ALA COVE.ID)           */
+    /* ========================================================== */
+    .cove-search-wrap {
+      max-width: 1020px;
+      margin: -2.6rem auto 0;
+      padding: 0 1.5rem;
+      position: relative;
+      z-index: 20;
     }
 
-    .hero-feat-item {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: rgba(255, 255, 255, 0.9);
-      color: var(--dark-brown);
-      font-weight: 600;
-      font-size: 0.86rem;
-      padding: 0.45rem 0.85rem 0.45rem 0.55rem;
-      border-radius: 12px;
+    .cove-search-bar {
+      background: var(--white);
       border: 1px solid var(--border-soft);
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-
-    .hero-feat-item:hover {
-      transform: translateY(-2px);
-      border-color: var(--caramel-accent);
-    }
-
-    .hero-feat-item span {
-      background: var(--cream-surface);
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      display: flex;
+      border-radius: 20px;
+      box-shadow: var(--shadow-hover);
+      padding: 1rem 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 0.9rem;
       align-items: center;
-      justify-content: center;
-      border: 1px solid var(--border-warm);
     }
 
-    /* ========================================================== */
-    /* 🔊 FLOATING WELCOME AUDIO WIDGET                           */
-    /* ========================================================== */
-    .audio-widget {
-      position: fixed;
-      bottom: 22px;
-      right: 22px;
-      z-index: 1200;
+    .cove-search-field {
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
-      gap: 0.5rem;
+      gap: 0.2rem;
+      padding-right: 0.8rem;
+      border-right: 1px solid var(--border-soft);
     }
 
-    .audio-hint {
-      background: var(--dark-brown);
-      color: var(--white);
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 0.45rem 0.85rem;
-      border-radius: 10px;
-      box-shadow: var(--shadow-md);
-      max-width: 240px;
-      text-align: right;
-      animation: bubbleFloat 2.8s ease-in-out infinite;
+    .cove-search-field:nth-child(2) {
+      border-right: none;
     }
 
-    .audio-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
+    .cove-search-field label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--caramel-accent);
+    }
+
+    .cove-search-field select,
+    .cove-search-loc {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--dark-brown);
+      outline: none;
+      width: 100%;
+    }
+
+    .cove-search-btn {
       background: var(--primary-brown);
       color: var(--white);
-      border: 2px solid var(--cream-surface);
-      padding: 0.7rem 1.15rem;
+      border: none;
+      padding: 0.9rem 1.7rem;
       border-radius: 999px;
       font-family: inherit;
-      font-size: 0.85rem;
       font-weight: 700;
+      font-size: 0.94rem;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(54, 34, 20, 0.25);
-      transition: all 0.25s ease;
+      white-space: nowrap;
+      transition: background 0.2s, transform 0.2s;
     }
 
-    .audio-btn:hover {
+    .cove-search-btn:hover {
       background: var(--dark-brown);
-      transform: translateY(-2px);
+      transform: translateY(-1px);
     }
 
-    .audio-btn.muted {
+    /* Value Pillars ala Cove */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.2rem;
+      margin-top: 1.5rem;
+    }
+
+    .pillar-card {
       background: var(--white);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 1.35rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pillar-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--cream-surface);
       color: var(--primary-brown);
-      border-color: var(--border-warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .pillar-card h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--dark-brown);
+      margin-bottom: 0.3rem;
+    }
+
+    .pillar-card p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* FAQ Accordion ala Cove */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      background: var(--white);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .faq-item summary {
+      list-style: none;
+      padding: 1.05rem 1.3rem;
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--dark-brown);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after {
+      content: "+";
+      font-size: 1.2rem;
+      color: var(--caramel-accent);
+      font-weight: 800;
+    }
+    .faq-item[open] summary::after { content: "−"; }
+    .faq-answer {
+      padding: 0 1.3rem 1.1rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.65;
     }
 
     /* ========================================================== */
     /* 📦 CONTAINER & SECTIONS                                    */
     /* ========================================================== */
     .container {
-      max-width: 1140px;
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 4.2rem 1.5rem;
+      padding: 3.8rem 1.5rem;
     }
 
     .section-title {
@@ -724,43 +733,87 @@
       border-color: var(--primary-brown);
     }
 
-    .status-alert {
-      background: #fdf6ec;
-      border: 1px solid #faecd8;
-      border-left: 5px solid var(--caramel-accent);
-      padding: 1.2rem 1.5rem;
-      border-radius: 14px;
-      margin-bottom: 2.4rem;
+    .kamar-controls-bar {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 1rem;
       flex-wrap: wrap;
+      margin-bottom: 1.6rem;
     }
 
-    .status-alert p {
-      color: #634324;
-      font-size: 0.94rem;
+    .kamar-controls-bar .property-tabs {
+      margin-bottom: 0;
     }
 
-    .btn-alert-action {
+    .slider-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .slider-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-right: 0.25rem;
+    }
+
+    .slider-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-warm);
+      background: var(--white);
+      color: var(--primary-brown);
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    .slider-btn:hover {
       background: var(--primary-brown);
-      color: white;
-      text-decoration: none;
-      padding: 0.6rem 1.2rem;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.86rem;
-      white-space: nowrap;
+      color: var(--white);
+      border-color: var(--primary-brown);
+      transform: translateY(-1px);
     }
 
     .grid-kamar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 1.8rem;
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      gap: 1.4rem;
+      padding: 0.35rem 0.2rem 1.2rem;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--caramel-accent) var(--cream-surface);
+    }
+
+    .grid-kamar::-webkit-scrollbar {
+      height: 8px;
+    }
+
+    .grid-kamar::-webkit-scrollbar-track {
+      background: var(--cream-surface);
+      border-radius: 999px;
+    }
+
+    .grid-kamar::-webkit-scrollbar-thumb {
+      background: var(--caramel-accent);
+      border-radius: 999px;
     }
 
     .kamar-card {
+      flex: 0 0 330px;
+      scroll-snap-align: start;
       background: var(--white);
       border-radius: 18px;
       overflow: hidden;
@@ -903,8 +956,8 @@
       gap: 0.45rem;
       background: var(--primary-brown);
       color: var(--white);
-      padding: 0.72rem;
-      border-radius: 10px;
+      padding: 0.78rem 1rem;
+      border-radius: 999px;
       text-decoration: none;
       font-weight: 700;
       font-size: 0.9rem;
@@ -920,8 +973,8 @@
       text-align: center;
       background: var(--cream-surface);
       color: var(--primary-brown);
-      padding: 0.65rem;
-      border-radius: 10px;
+      padding: 0.68rem 1rem;
+      border-radius: 999px;
       text-decoration: none;
       font-weight: 700;
       font-size: 0.86rem;
@@ -1106,8 +1159,8 @@
       background: var(--primary-brown);
       color: white;
       border: none;
-      padding: 0.92rem 1.6rem;
-      border-radius: 12px;
+      padding: 0.95rem 1.6rem;
+      border-radius: 999px;
       font-size: 0.98rem;
       font-weight: 700;
       cursor: pointer;
@@ -1200,32 +1253,67 @@
     footer {
       background: var(--dark-brown);
       color: var(--cream-surface);
-      text-align: center;
-      padding: 3.5rem 1.5rem;
+      text-align: left;
+      padding: 3.6rem 1.5rem 2.2rem;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
+    .footer-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 2.2rem;
+    }
+
     .footer-logo {
-      font-size: 1.38rem;
+      font-size: 1.32rem;
       font-weight: 800;
       color: var(--white);
-      margin-bottom: 0.4rem;
+      margin-bottom: 0.35rem;
     }
 
     .footer-tagline {
       font-family: 'Playfair Display', Georgia, serif;
       font-style: italic;
       color: var(--caramel-accent);
-      font-size: 1.05rem;
-      margin-bottom: 1rem;
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .footer-col-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--caramel-accent);
+      margin-bottom: 0.85rem;
+    }
+
+    .footer-nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .footer-nav-list a {
+      color: var(--cream-surface);
+      text-decoration: none;
+      font-size: 0.9rem;
+      opacity: 0.88;
+    }
+
+    .footer-nav-list a:hover {
+      opacity: 1;
+      text-decoration: underline;
     }
 
     .footer-links-row {
       display: flex;
-      justify-content: center;
-      gap: 1rem;
-      flex-wrap: wrap;
-      margin: 1.4rem 0;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.65rem;
     }
 
     .footer-social-btn {
@@ -1235,9 +1323,9 @@
       background: rgba(255, 255, 255, 0.1);
       color: var(--white);
       text-decoration: none;
-      padding: 0.6rem 1.1rem;
-      border-radius: 10px;
-      font-size: 0.88rem;
+      padding: 0.58rem 1.05rem;
+      border-radius: 999px;
+      font-size: 0.86rem;
       font-weight: 600;
       border: 1px solid rgba(255, 255, 255, 0.16);
       transition: background 0.2s;
@@ -1249,15 +1337,29 @@
 
     .footer-divider {
       height: 1px;
-      background: rgba(255, 255, 255, 0.1);
-      max-width: 420px;
-      margin: 1.4rem auto;
+      background: rgba(255, 255, 255, 0.12);
+      max-width: 1200px;
+      margin: 2rem auto 1.2rem;
     }
 
-    .footer-credit { opacity: 0.6; font-size: 0.82rem; }
+    .footer-credit {
+      max-width: 1200px;
+      margin: 0 auto;
+      opacity: 0.72;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
 
     @media (max-width: 960px) {
       .contact-box { grid-template-columns: 1fr; padding: 1.8rem; }
+      .cove-search-bar { grid-template-columns: 1fr; gap: 0.75rem; }
+      .cove-search-field { border-right: none; border-bottom: 1px solid var(--border-soft); padding-right: 0; padding-bottom: 0.55rem; }
+      .cove-search-field:nth-child(2) { border-bottom: none; padding-bottom: 0; }
+      .pillars-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-grid { grid-template-columns: 1fr; }
       .nav-links {
         display: none;
         position: absolute;
@@ -1273,7 +1375,43 @@
       .nav-links.open { display: flex; }
       .mobile-menu-btn { display: inline-flex; }
       .hero h1 { font-size: 2.15rem; }
-      .chibi-stage { padding: 14px 12px; border-radius: 18px; }
+      .chibi-stage { max-width: 100%; padding: 6px 14px 8px; border-radius: 18px; }
+      .mascot-logo-svg { max-width: 100%; height: auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mascot-peek-left,
+      .mascot-peek-mid,
+      .mascot-peek-right,
+      .wave-boy-left,
+      .wave-girl-hand,
+      .wave-boy-right,
+      .mascot-eyes-left,
+      .mascot-eyes-right,
+      .door-leaf-anim,
+      .sparkle-float {
+        animation: none !important;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .pillars-grid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 0.9rem;
+        padding-bottom: 0.6rem;
+      }
+      .pillar-card {
+        flex: 0 0 78%;
+        scroll-snap-align: start;
+      }
+      .kamar-card {
+        flex: 0 0 85%;
+      }
+      .slider-hint {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -1298,21 +1436,15 @@
           <circle cx="19.5" cy="20" r="1.4" fill="#ffffff"/>
         </svg>
         DAD Family Kost
-        <span class="logo-badge">Comal, Pemalang</span>
       </a>
       <button class="mobile-menu-btn" onclick="document.getElementById('navLinks').classList.toggle('open')">☰ Menu</button>
       <ul class="nav-links" id="navLinks">
-        <li><a href="#denah">Denah Kost</a></li>
-        <li><a href="#kamar">Kamar Kost</a></li>
-        <li><a href="#ruko">Ruko & Kamar</a></li>
-        <li><a href="#tiktok">TikTok Review</a></li>
-        <li><a href="#lokasi">Lokasi</a></li>
+        <li><a href="#" onclick="closeNavMenu()">Beranda</a></li>
+        <li><a href="#denah" onclick="closeNavMenu()">Denah Kost</a></li>
+        <li><a href="#kamar" onclick="closeNavMenu()">Kamar Kost</a></li>
+        <li><a href="#ruko" onclick="closeNavMenu()">Ruko &amp; Kamar</a></li>
+        <li><a href="#lokasi" onclick="closeNavMenu()">Lokasi</a></li>
         <li><a href="/login" id="navAccountLink" class="btn-nav-outline">🔐 Masuk / Dashboard</a></li>
-        <li>
-          <a href="https://wa.me/6282313736013?text=Halo%20Pak%20Sutrisno,%20saya%20ingin%20tanya%20informasi%20ketersediaan%20kamar%20di%20DAD%20Family%20Kost" target="_blank" class="btn-nav">
-            💬 Hubungi Pemilik
-          </a>
-        </li>
       </ul>
     </div>
   </header>
@@ -1323,8 +1455,7 @@
   <section class="hero">
     <div class="hero-content">
       <div class="chibi-stage" aria-label="Animasi maskot DAD Family Kost">
-        <div class="mascot-welcome-ribbon">✨ Selamat Datang di Hunian Keluarga &amp; Usaha</div>
-        <svg viewBox="0 0 640 242" class="mascot-logo-svg" role="img" aria-label="Maskot DAD Family Kost: 2 laki-laki dan 1 perempuan berjilbab melambai di atas logo pintu DAD Family Kost">
+        <svg viewBox="0 0 690 156" class="mascot-logo-svg" role="img" aria-label="Maskot DAD Family Kost: 2 laki-laki dan 1 perempuan berjilbab melambai di sebelah logo pintu DAD Family Kost">
           <defs>
             <linearGradient id="dadCyanBlueGrad" x1="0%" y1="15%" x2="100%" y2="85%">
               <stop offset="0%" stop-color="#05d7db"/>
@@ -1337,6 +1468,7 @@
             </linearGradient>
           </defs>
 
+          <g transform="translate(0, 10)">
           <!-- ================================================= -->
           <!-- KARAKTER 1: LAKI-LAKI KIRI (MELAMBAI KIRI)        -->
           <!-- ================================================= -->
@@ -1468,81 +1600,128 @@
             </g>
           </g>
 
+          </g><!-- /3 karakter chibi kiri -->
+
           <!-- ================================================= -->
-          <!-- LOGO DEPAN: "D" PINTU TERBUKA + "AD Family Kost"  -->
+          <!-- LOGO KANAN: "D" PINTU TERBUKA + "AD Family Kost"  -->
           <!-- ================================================= -->
-          <g transform="translate(0, 0)">
-            <!-- Outline putih tebal agar karakter terlihat mengintip dari belakang D -->
-            <path d="M38 102 C38 96, 43 92, 50 92 L95 92 C145 92, 180 120, 180 162 C180 204, 145 232, 95 232 L50 232 C43 232, 38 228, 38 222 Z"
-                  fill="#ffffff" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/>
-            <!-- Bentuk D utama (Cyan ke Royal Blue) -->
+          <g transform="translate(238, -34) scale(0.74)">
+            <!-- Bentuk D utama (Cyan ke Royal Blue, lebih ramping) -->
             <path d="M40 103 C40 97, 45 93, 52 93 L95 93 C144 93, 178 121, 178 162 C178 203, 144 231, 95 231 L52 231 C45 231, 40 227, 40 221 Z"
                   fill="url(#dadCyanBlueGrad)"/>
             <!-- Lubang pintu putih di dalam D -->
-            <path d="M62 114 L95 114 C128 114, 150 132, 150 162 C150 192, 128 210, 95 210 L62 210 Z"
+            <path d="M56 108 L95 108 C133 108, 159 129, 159 162 C159 195, 133 216, 95 216 L56 216 Z"
                   fill="#ffffff"/>
             <!-- Daun pintu biru yang sedikit terbuka ke dalam -->
             <g class="door-leaf-anim">
-              <path d="M62 114 L106 125 L106 200 L62 210 Z" fill="url(#doorInnerGrad)"/>
-              <circle cx="96" cy="162" r="3.6" fill="#ffffff"/>
+              <path d="M56 108 L104 121 L104 203 L56 216 Z" fill="url(#doorInnerGrad)"/>
+              <circle cx="94" cy="162" r="3.2" fill="#ffffff"/>
             </g>
 
-            <!-- Huruf "A" + Jendela 4 Kotak di dalam A -->
-            <path d="M188 204 L214 140 C217 133, 224 133, 227 140 L253 204 L237 204 L231 188 L210 188 L204 204 Z"
+            <!-- Huruf "A" + Jendela 4 Kotak di dalam A (lebih ramping) -->
+            <path d="M191 204 L214 142 C216.5 135, 223.5 135, 226 142 L249 204 L237 204 L231 187 L209 187 L203 204 Z"
                   fill="#0b2860"/>
             <!-- Isi blok segitiga A & jendela 4 kotak putih -->
-            <path d="M206 196 L220.5 148 L235 196 Z" fill="#0b2860"/>
-            <rect x="213" y="170" width="6" height="6" rx="1" fill="#ffffff"/>
-            <rect x="221.5" y="170" width="6" height="6" rx="1" fill="#ffffff"/>
-            <rect x="213" y="178.5" width="6" height="6" rx="1" fill="#ffffff"/>
-            <rect x="221.5" y="178.5" width="6" height="6" rx="1" fill="#ffffff"/>
+            <path d="M207 192 L220 151 L233 192 Z" fill="#0b2860"/>
+            <rect x="214" y="169" width="5.2" height="5.2" rx="1" fill="#ffffff"/>
+            <rect x="220.8" y="169" width="5.2" height="5.2" rx="1" fill="#ffffff"/>
+            <rect x="214" y="176" width="5.2" height="5.2" rx="1" fill="#ffffff"/>
+            <rect x="220.8" y="176" width="5.2" height="5.2" rx="1" fill="#ffffff"/>
 
-            <!-- Huruf "D" Dark Navy setelah A -->
-            <path d="M259 136 L282 136 C305 136, 319 150, 319 170 C319 190, 305 204, 282 204 L259 204 Z"
+            <!-- Huruf "D" Dark Navy setelah A (lebih tipis) -->
+            <path d="M259 138 L281 138 C303 138, 316 151, 316 171 C316 191, 303 204, 281 204 L259 204 Z"
                   fill="#0b2860"/>
-            <path d="M274 150 L282 150 C295 150, 303 158, 303 170 C303 182, 295 190, 282 190 L274 190 Z"
+            <path d="M270 149 L281 149 C297 149, 305 158, 305 171 C305 184, 297 193, 281 193 L270 193 Z"
                   fill="#ffffff"/>
 
-            <!-- Teks "Family Kost" -->
-            <text x="334" y="189"
+            <!-- Teks "Family Kost" lebih ramping & proporsional -->
+            <text x="330" y="186"
                   fill="#0b2860"
                   font-family="'Plus Jakarta Sans', 'Segoe UI', sans-serif"
-                  font-size="45"
-                  font-weight="800"
-                  letter-spacing="-0.8">Family Kost</text>
+                  font-size="40"
+                  font-weight="600"
+                  letter-spacing="-0.2">Family Kost</text>
           </g>
 
           <!-- Bintang kecil ceria beranimasi -->
           <g class="sparkle-float" fill="#0c9ff5" opacity="0.75">
-            <path d="M254 88 L256.5 94 L262.5 96.5 L256.5 99 L254 105 L251.5 99 L245.5 96.5 L251.5 94 Z"/>
-            <circle cx="18" cy="94" r="3" fill="#05d7db"/>
-            <circle cx="250" cy="48" r="2.8" fill="#1966eb"/>
+            <path d="M250 22 L252.5 28 L258.5 30.5 L252.5 33 L250 39 L247.5 33 L241.5 30.5 L247.5 28 Z"/>
+            <circle cx="18" cy="40" r="3" fill="#05d7db"/>
+            <circle cx="668" cy="40" r="2.8" fill="#1966eb"/>
           </g>
         </svg>
       </div>
 
       <div class="hero-pill">
-        📍 Kabongan, Susukan, Kec. Comal, Kab. Pemalang
+        📍 Kabongan, Susukan, Comal, Pemalang
       </div>
-      <h1>Selamat Datang di DAD Family Kost</h1>
+      <h1>Hunian Nyaman &amp; Strategis di Comal</h1>
       <span class="hero-tagline">“ Hunian Nyaman Serba Dekat ”</span>
-      <p>Hunian kost dan unit kamar ruko dengan suasana tenang, bersih, dan strategis di kawasan Comal. Dilengkapi <strong>kamar mandi dalam</strong> dan <strong>dapur pribadi di setiap kamar</strong>, plus tur video ruangan langsung di halaman detail.</p>
 
       <div class="hero-actions">
-        <a href="#kamar" class="btn-cta-primary">🎬 Lihat Video & Kamar Kost</a>
-        <a href="#ruko" class="btn-cta-wa">🏢 Lihat Ruko & Kamar Dalam</a>
+        <a href="#kamar" class="btn-cta-primary">Lihat Kamar</a>
         <a href="https://wa.me/6282313736013?text=Halo%20Pak%20Sutrisno,%20saya%20ingin%20tanya%20informasi%20kamar%20di%20DAD%20Family%20Kost" target="_blank" class="btn-cta-wa">
-          💬 Chat Pak Sutrisno
+          Chat Pemilik
         </a>
       </div>
+    </div>
+  </section>
 
-      <!-- Bar Fitur Cepat -->
-      <div class="hero-features-bar">
-        <div class="hero-feat-item"><span>🚿</span> Kamar Mandi Dalam</div>
-        <div class="hero-feat-item"><span>🍳</span> Dapur Pribadi Dalam</div>
-        <div class="hero-feat-item"><span>🏢</span> Tersedia Unit Ruko</div>
-        <div class="hero-feat-item"><span>📶</span> Free WiFi Cepat</div>
-        <div class="hero-feat-item"><span>🛵</span> Parkir Motor Aman</div>
+  <!-- ========================================================== -->
+  <!-- 🔍 FLOATING SEARCH / FILTER WIDGET (ALA COVE.ID)           -->
+  <!-- ========================================================== -->
+  <div class="cove-search-wrap">
+    <div class="cove-search-bar">
+      <div class="cove-search-field">
+        <label for="heroTypeFilter">Tipe Unit</label>
+        <select id="heroTypeFilter">
+          <option value="all">Semua Tipe (Kost &amp; Ruko)</option>
+          <option value="Kos Kosongan">Kos Kosongan (Rp600rb)</option>
+          <option value="Kos Isian">Kos Isian (Rp750rb)</option>
+          <option value="Kos dengan AC">Kos dengan AC (Rp1jt)</option>
+          <option value="ruko">Unit Ruko (Rp1,2jt)</option>
+        </select>
+      </div>
+      <div class="cove-search-field">
+        <label for="heroStatusFilter">Ketersediaan</label>
+        <select id="heroStatusFilter">
+          <option value="all">Semua Status</option>
+          <option value="Tersedia">Tersedia Saja</option>
+          <option value="Terisi">Terisi</option>
+        </select>
+      </div>
+      <button type="button" class="cove-search-btn" onclick="applyHeroSearch()">Cari Unit →</button>
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- ✨ VALUE PILLARS (ALA COVE.ID)                             -->
+  <!-- ========================================================== -->
+  <section class="container" style="padding-top: 3.2rem; padding-bottom: 1rem;">
+    <div class="section-title" style="margin-bottom: 1.8rem;">
+      <span class="section-subtitle">Fasilitas &amp; Keunggulan</span>
+      <h2>Mengapa Memilih DAD Family Kost</h2>
+    </div>
+    <div class="pillars-grid">
+      <div class="pillar-card">
+        <div class="pillar-icon">🚿</div>
+        <h3>Kamar Mandi Dalam</h3>
+        <p>Privasi terjaga dengan kamar mandi pribadi di setiap unit.</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-icon">🍳</div>
+        <h3>Akses Dapur</h3>
+        <p>Area dapur bersih yang mudah diakses untuk kebutuhan memasak harian.</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-icon">📶</div>
+        <h3>WiFi &amp; Parkir</h3>
+        <p>Internet bersama, parkir motor aman, dan area jemuran luas.</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-icon">🎬</div>
+        <h3>Tur Video Asli</h3>
+        <p>Tonton kondisi ruangan langsung lewat halaman detail sebelum survey.</p>
       </div>
     </div>
   </section>
@@ -1571,21 +1750,23 @@
   <!-- 🛏️ PILIHAN KAMAR KOST (LINK KE VIDEO DETAIL)               -->
   <!-- ========================================================== -->
   <section class="container" id="kamar">
-    <div class="status-alert">
-      <p>ℹ️ <strong>Info & Tur Video Kamar:</strong> Klik tombol <strong>"🎬 Lihat Video & Detail"</strong> pada setiap kamar untuk memutar video kondisi ruangan secara langsung dan memeriksa ketersediaan.</p>
-      <a href="#booking" class="btn-alert-action">Tanya Jadwal / Booking ➔</a>
-    </div>
-
     <div class="section-title">
-      <span class="section-subtitle">Akomodasi Kost</span>
-      <h2>Pilihan & Status Kamar Kost</h2>
-      <p>Pilih tipe kamar kost yang sesuai kebutuhan Anda (dilengkapi video review di halaman detail)</p>
+      <span class="section-subtitle">Akomodasi</span>
+      <h2>Pilihan Kamar Kost</h2>
+      <p>Pilih tipe kamar sesuai kebutuhan Anda.</p>
     </div>
 
-    <div class="property-tabs">
-      <button class="tab-btn active" onclick="filterKost('all', this)">Semua Kamar</button>
-      <button class="tab-btn" onclick="filterKost('Tersedia', this)">Hanya Tersedia</button>
-      <button class="tab-btn" onclick="filterKost('Terisi', this)">Terisi</button>
+    <div class="kamar-controls-bar">
+      <div class="property-tabs">
+        <button class="tab-btn active" data-filter="all" onclick="filterKost('all', this)">Semua Kamar</button>
+        <button class="tab-btn" data-filter="Tersedia" onclick="filterKost('Tersedia', this)">Hanya Tersedia</button>
+        <button class="tab-btn" data-filter="Terisi" onclick="filterKost('Terisi', this)">Terisi</button>
+      </div>
+      <div class="slider-nav">
+        <span class="slider-hint">Geser ke samping</span>
+        <button type="button" class="slider-btn" onclick="slideKostGrid(-1)" aria-label="Geser kamar ke kiri">‹</button>
+        <button type="button" class="slider-btn" onclick="slideKostGrid(1)" aria-label="Geser kamar ke kanan">›</button>
+      </div>
     </div>
 
     <div class="grid-kamar" id="kostGrid">
@@ -1599,9 +1780,9 @@
   <section class="section-cream" id="ruko">
     <div class="container" style="padding-top: 0; padding-bottom: 0;">
       <div class="section-title">
-        <span class="section-subtitle">Properti Komersial & Hunian</span>
-        <h2>🏢 Ruko dengan Kamar di Dalamnya</h2>
-        <p>Tersedia bangunan ruko strategis yang memiliki beberapa unit kamar nyaman di dalamnya — bisa dicek ketersediaan per unit dan dilihat videonya.</p>
+        <span class="section-subtitle">Usaha &amp; Hunian</span>
+        <h2>Unit Ruko</h2>
+        <p>Bangunan ruko pinggir jalan dengan area usaha di depan dan kamar tidur pribadi di dalamnya.</p>
       </div>
 
       <div class="ruko-wrapper" id="rukoWrapper">
@@ -1611,40 +1792,19 @@
   </section>
 
   <!-- ========================================================== -->
-  <!-- 🎵 SECTION TIKTOK REVIEW KAMAR & PROPERTI                  -->
-  <!-- ========================================================== -->
-  <section class="container" id="tiktok" style="padding-bottom: 1.5rem;">
-    <div class="tiktok-banner">
-      <div class="tiktok-banner-text">
-        <div class="tiktok-pill">🎬 Video Tour & Review Asli</div>
-        <h3>Tonton Review Lengkap Kamar & Ruko di TikTok Kami!</h3>
-        <p>Penasaran dengan suasana sekitar, akses jalan menuju kost, detail kamar isian, dan unit ruko secara real-time? Yuk tonton video tur singkatnya langsung di akun TikTok resmi DAD Family Kost.</p>
-      </div>
-      <!-- 💡 GANTI LINK TIKTOK ASLI DI SINI (atau melalui Dashboard Owner -> Pengaturan) -->
-      <a href="https://www.tiktok.com/@dadfamilykost?_r=1&amp;_t=ZS-9BxE8U5ulUn" id="tiktokHomeBtn" target="_blank" rel="noopener noreferrer" class="btn-tiktok">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
-        </svg>
-        Tonton Review di TikTok
-      </a>
-    </div>
-  </section>
-
-  <!-- ========================================================== -->
   <!-- 📋 FORM PEMESANAN & KONTAK LOKASI                          -->
   <!-- ========================================================== -->
   <section class="container" id="booking">
     <div class="section-title">
-      <span class="section-subtitle">Komunikasi & Survey</span>
-      <h2>Pemesanan & Kontak Pemilik</h2>
-      <p>Pesan kamar kost/ruko atau tanyakan jadwal ketersediaan langsung ke Pak Sutrisno</p>
+      <span class="section-subtitle">Booking &amp; Lokasi</span>
+      <h2>Pemesanan &amp; Kontak</h2>
     </div>
 
     <div class="contact-box" id="lokasi">
       <div>
         <div class="form-header">
-          <h3>Formulir Pertanyaan & Booking</h3>
-          <p>Isi formulir di bawah untuk mencatat pemesanan atau jadwal survey kamar langsung di sistem.</p>
+          <h3>Formulir Booking &amp; Survey</h3>
+          <p>Catat rencana masuk atau jadwal kunjungan langsung di sistem.</p>
         </div>
 
         <form onsubmit="handleBooking(event)">
@@ -1679,14 +1839,13 @@
 
       <div>
         <div class="contact-info-panel">
-          <h3>Informasi Pengelola</h3>
-          <p style="font-size: 0.88rem; color: var(--text-muted);">Kontak resmi dan lokasi DAD Family Kost</p>
+          <h3>Kontak &amp; Lokasi</h3>
 
           <div class="contact-info-list">
             <div class="contact-item">
               <span class="contact-item-icon">👤</span>
               <div>
-                <strong>Pemilik Kost & Ruko</strong>
+                <strong>Pemilik</strong>
                 <div class="contact-item-text">Bpk. Sutrisno</div>
               </div>
             </div>
@@ -1702,7 +1861,7 @@
             <div class="contact-item">
               <span class="contact-item-icon">📍</span>
               <div>
-                <strong>Alamat Lengkap</strong>
+                <strong>Alamat</strong>
                 <div class="contact-item-text">Kabongan, Susukan, Kec. Comal, Kabupaten Pemalang, Jawa Tengah 52363</div>
               </div>
             </div>
@@ -1724,56 +1883,59 @@
               loading="lazy">
             </iframe>
           </div>
-          <p style="font-size: 0.78rem; color: var(--text-light); margin-top: 0.5rem; text-align: center;">
-            Klik tombol <strong>"Buka Maps"</strong> untuk navigasi rute langsung dari smartphone Anda.
-          </p>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ========================================================== -->
-  <!-- 🏛️ FOOTER + TAUTAN TIKTOK REVIEW                           -->
+  <!-- 🏛️ FOOTER (COVE-STYLE MULTI-KOLOM + TAUTAN TIKTOK)         -->
   <!-- ========================================================== -->
   <footer>
-    <div class="footer-logo">🏠 DAD Family Kost</div>
-    <div class="footer-tagline">“ Hunian Nyaman Serba Dekat ”</div>
-    <p>Hunian kost dengan fasilitas kamar mandi dalam & dapur pribadi serta unit ruko strategis di Kabongan, Susukan, Kec. Comal, Kabupaten Pemalang, Jawa Tengah 52363.</p>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">🏠 DAD Family Kost</div>
+        <div class="footer-tagline">“ Hunian Nyaman Serba Dekat ”</div>
+        <p style="font-size:0.88rem; opacity:0.85; max-width:340px;">
+          Kabongan, Susukan, Kec. Comal, Kab. Pemalang, Jawa Tengah 52363.
+        </p>
+      </div>
 
-    <div class="footer-links-row">
-      <!-- 💡 GANTI LINK TIKTOK ASLI DI SINI -->
-      <a href="https://www.tiktok.com/@dadfamilykost?_r=1&amp;_t=ZS-9BxE8U5ulUn" id="tiktokFooterBtn" target="_blank" rel="noopener noreferrer" class="footer-social-btn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
-        </svg>
-        TikTok Review Kost
-      </a>
-      <a href="https://wa.me/6282313736013" target="_blank" class="footer-social-btn">💬 WhatsApp Pemilik</a>
-      <a href="/login" class="footer-social-btn">🔐 Portal Penghuni & Owner</a>
+      <div>
+        <div class="footer-col-title">Navigasi</div>
+        <ul class="footer-nav-list">
+          <li><a href="#">Beranda</a></li>
+          <li><a href="#denah">Denah Kost</a></li>
+          <li><a href="#kamar">Kamar Kost</a></li>
+          <li><a href="#ruko">Unit Ruko</a></li>
+          <li><a href="#lokasi">Lokasi &amp; Booking</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Kanal Resmi</div>
+        <div class="footer-links-row">
+          <a href="https://www.tiktok.com/@dadfamilykost?_r=1&amp;_t=ZS-9BxE8U5ulUn" id="tiktokFooterBtn" target="_blank" rel="noopener noreferrer" class="footer-social-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+            </svg>
+            TikTok DAD Family Kost
+          </a>
+          <a href="https://wa.me/6282313736013" target="_blank" class="footer-social-btn">💬 WhatsApp Pemilik</a>
+          <a href="/login" class="footer-social-btn">🔐 Portal Akun</a>
+        </div>
+      </div>
     </div>
 
     <div class="footer-divider"></div>
     <div class="footer-credit">
-      &copy; 2026 DAD Family Kost. All Rights Reserved.<br>
-      Pemilik: Bpk. Sutrisno | Manajemen Proyek Sistem Informasi
+      <span>&copy; 2026 DAD Family Kost</span>
+      <span>Dikelola oleh Bpk. Sutrisno</span>
     </div>
   </footer>
 
   <!-- ========================================================== -->
-  <!-- 🔊 FLOATING WIDGET AUDIO SAMBUTAN ("SELAMAT DATANG")       -->
-  <!-- ========================================================== -->
-  <div class="audio-widget">
-    <div class="audio-hint" id="audioHint" style="display: none;">
-      🔊 Klik di mana saja untuk mengaktifkan suara sambutan
-    </div>
-    <button type="button" class="audio-btn" id="audioToggleBtn" onclick="toggleWelcomeAudio()">
-      🔊 Putar Sambutan
-    </button>
-    <audio id="welcomeMp3" autoplay playsinline preload="auto" src="public/assets/audio/selamat-datang.mp3" hidden></audio>
-  </div>
-
-  <!-- ========================================================== -->
-  <!-- ⚙️ LOGIKA KATALOG DINAMIS, AUDIO SAMBUTAN, & BOOKING        -->
+  <!-- ⚙️ LOGIKA KATALOG DINAMIS & BOOKING                        -->
   <!-- ========================================================== -->
   <script>
     // 💡 URL Placeholder TikTok (mudah diganti atau otomatis tersinkron dari Pengaturan Owner)
@@ -1811,6 +1973,7 @@
 
     let catalogData = FALLBACK_CATALOG;
     let currentKostFilter = "all";
+    let currentRoomTypeFilter = "all";
 
     function formatRupiah(num) {
       return "Rp " + Number(num || 0).toLocaleString("id-ID");
@@ -1831,13 +1994,13 @@
     function buildRoomCardHtml(room) {
       const badgeCls = getStatusBadgeClass(room.status);
       const featuresHtml = (room.features || [])
-        .slice(0, 6)
+        .slice(0, 4)
         .map(f => `<li><span class="feature-icon">✔</span> ${escapeHtml(f)}</li>`)
         .join("");
 
       const secondaryAction = room.status === "Tersedia"
-        ? `<a href="#booking" onclick="selectRoomInForm(${room.id})" class="btn-terisi-info">✅ Tersedia — Pesan Sekarang</a>`
-        : `<a href="#booking" onclick="selectRoomInForm(${room.id})" class="btn-terisi-info">ℹ️ ${escapeHtml(room.status)} (Tanya Jadwal Kosong)</a>`;
+        ? `<a href="#booking" onclick="selectRoomInForm(${room.id})" class="btn-terisi-info">Pesan Kamar Ini</a>`
+        : `<a href="#booking" onclick="selectRoomInForm(${room.id})" class="btn-terisi-info">Tanya Jadwal Kosong</a>`;
 
       return `
         <div class="kamar-card">
@@ -1845,7 +2008,6 @@
             <span class="kamar-badge-type">${escapeHtml(room.room_type)}</span>
             <img src="${escapeHtml(room.fallback_image || 'images/pintu-1.jpeg')}" alt="${escapeHtml(room.name)}" class="kamar-img" loading="lazy">
             <span class="badge-status ${badgeCls}">${escapeHtml(room.status)}</span>
-            <span class="video-pill-overlay">🎬 Video Tour Tersedia</span>
           </div>
           <div class="kamar-body">
             <div>
@@ -1857,7 +2019,7 @@
               <ul class="kamar-features">${featuresHtml}</ul>
             </div>
             <div class="kamar-card-actions">
-              <a href="room.html?id=${room.id}" class="btn-video-detail">🎬 Lihat Video & Detail Kamar</a>
+              <a href="room.html?id=${room.id}" class="btn-video-detail">🎬 Lihat Video &amp; Detail</a>
               ${secondaryAction}
             </div>
           </div>
@@ -1871,18 +2033,53 @@
       if (currentKostFilter !== "all") {
         rooms = rooms.filter(r => r.status === currentKostFilter);
       }
+      if (currentRoomTypeFilter !== "all" && currentRoomTypeFilter !== "ruko") {
+        rooms = rooms.filter(r => r.room_type === currentRoomTypeFilter);
+      }
       if (rooms.length === 0) {
-        container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:2rem; background:#fff; border-radius:14px; border:1px solid var(--border-soft); color:var(--text-muted);">Belum ada kamar dengan status <strong>${escapeHtml(currentKostFilter)}</strong> saat ini.</div>`;
+        container.innerHTML = `<div style="flex:1 0 100%; text-align:center; padding:2rem; background:#fff; border-radius:14px; border:1px solid var(--border-soft); color:var(--text-muted);">Belum ada kamar yang cocok dengan filter saat ini.</div>`;
         return;
       }
       container.innerHTML = rooms.map(buildRoomCardHtml).join("");
+      container.scrollLeft = 0;
+    }
+
+    function slideKostGrid(direction) {
+      const container = document.getElementById("kostGrid");
+      if (!container) return;
+      const step = Math.max(300, Math.round(container.clientWidth * 0.8));
+      container.scrollBy({ left: direction * step, behavior: "smooth" });
     }
 
     function filterKost(status, btn) {
       currentKostFilter = status;
+      if (status === "all") currentRoomTypeFilter = "all";
+      const typeSel = document.getElementById("heroTypeFilter");
+      if (typeSel && status === "all") typeSel.value = "all";
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
       renderKostRooms();
+    }
+
+    function closeNavMenu() {
+      const navLinks = document.getElementById("navLinks");
+      if (navLinks) navLinks.classList.remove("open");
+    }
+
+    function applyHeroSearch() {
+      const typeVal = document.getElementById("heroTypeFilter").value;
+      const statusVal = document.getElementById("heroStatusFilter").value;
+      if (typeVal === "ruko") {
+        document.getElementById("ruko").scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      currentRoomTypeFilter = typeVal;
+      currentKostFilter = statusVal;
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-filter") === statusVal);
+      });
+      renderKostRooms();
+      document.getElementById("kamar").scrollIntoView({ behavior: "smooth" });
     }
 
     function renderRukos() {
@@ -1900,11 +2097,10 @@
             <div class="ruko-header">
               <div>
                 <h3>🏢 ${escapeHtml(rk.name)}</h3>
-                <div class="ruko-meta">📍 ${escapeHtml(rk.address)} • ${escapeHtml(rk.floor_info || '')}</div>
-                <p style="margin-top:0.5rem; font-size:0.93rem; color:var(--text-muted); max-width:720px;">${escapeHtml(rk.description)}</p>
+                <div class="ruko-meta">📍 ${escapeHtml(rk.address)}</div>
               </div>
               <div class="ruko-stats-badge">
-                🛏️ ${rk.available_rooms} dari ${rk.total_rooms} Kamar Tersedia
+                ${rk.available_rooms} dari ${rk.total_rooms} Unit Tersedia
               </div>
             </div>
             <div class="grid-kamar">
@@ -1959,8 +2155,10 @@
           if (catalogData.settings) {
             if (catalogData.settings.tiktok_url) {
               CONFIG_TIKTOK_URL = catalogData.settings.tiktok_url;
-              document.getElementById("tiktokHomeBtn").href = CONFIG_TIKTOK_URL;
-              document.getElementById("tiktokFooterBtn").href = CONFIG_TIKTOK_URL;
+              const tkHome = document.getElementById("tiktokHomeBtn");
+              const tkFoot = document.getElementById("tiktokFooterBtn");
+              if (tkHome) tkHome.href = CONFIG_TIKTOK_URL;
+              if (tkFoot) tkFoot.href = CONFIG_TIKTOK_URL;
             }
             if (catalogData.settings.owner_whatsapp) {
               CONFIG_OWNER_WA = catalogData.settings.owner_whatsapp;
@@ -2032,120 +2230,9 @@
       }
     }
 
-    // ==========================================================
-    // 🔊 AUDIO SAMBUTAN OTOMATIS ("SELAMAT DATANG")
-    //    Hanya memutar file audio rekaman asli (public/assets/audio/selamat-datang.mp3)
-    // ==========================================================
-    let isAudioMuted = false;
-    let welcomeAlreadyPlayed = false;
-    let interactionListenerAttached = false;
-
-    function updateAudioUI(text, muted = false, showHint = false) {
-      const btn = document.getElementById("audioToggleBtn");
-      const hint = document.getElementById("audioHint");
-      btn.textContent = text;
-      btn.classList.toggle("muted", muted);
-      hint.style.display = showHint ? "block" : "none";
-    }
-
-    let triggerOnceHandler = null;
-
-    function removeInteractionListeners() {
-      if (!triggerOnceHandler) return;
-      document.removeEventListener("pointerdown", triggerOnceHandler, true);
-      document.removeEventListener("click", triggerOnceHandler, true);
-      document.removeEventListener("keydown", triggerOnceHandler, true);
-      document.removeEventListener("touchstart", triggerOnceHandler, true);
-      interactionListenerAttached = false;
-    }
-
-    function attachFirstInteractionTrigger() {
-      if (welcomeAlreadyPlayed || interactionListenerAttached) return;
-      interactionListenerAttached = true;
-      updateAudioUI("🔊 Putar Sambutan", false, true);
-
-      triggerOnceHandler = (ev) => {
-        if (ev && ev.target && ev.target.closest && ev.target.closest("#audioToggleBtn")) {
-          return;
-        }
-        if (!welcomeAlreadyPlayed && !isAudioMuted) {
-          playWelcomeGreeting(true);
-        }
-        removeInteractionListeners();
-      };
-      document.addEventListener("pointerdown", triggerOnceHandler, true);
-      document.addEventListener("click", triggerOnceHandler, true);
-      document.addEventListener("keydown", triggerOnceHandler, true);
-      document.addEventListener("touchstart", triggerOnceHandler, true);
-    }
-
-    async function playWelcomeGreeting(fromUserGesture = false) {
-      if (isAudioMuted) return;
-      const mp3 = document.getElementById("welcomeMp3");
-      if (!mp3) return;
-
-      try {
-        if (mp3.ended) {
-          mp3.currentTime = 0;
-        }
-        await mp3.play();
-        welcomeAlreadyPlayed = true;
-        updateAudioUI("🔊 Sambutan Aktif (Mute)", false, false);
-      } catch (err) {
-        if (err && err.name === "NotSupportedError" && !mp3.dataset.triedFallback) {
-          mp3.dataset.triedFallback = "1";
-          mp3.src = "audio%20selamat%20datang%20.mpeg";
-          mp3.load();
-          return playWelcomeGreeting(fromUserGesture);
-        }
-        attachFirstInteractionTrigger();
-      }
-    }
-
-    function toggleWelcomeAudio() {
-      const mp3 = document.getElementById("welcomeMp3");
-      const isPlayingMp3 = mp3 && !mp3.paused && !mp3.ended;
-      if (!isAudioMuted && isPlayingMp3) {
-        isAudioMuted = true;
-        mp3.pause();
-        updateAudioUI("🔇 Suara Dimatikan (Unmute)", true, false);
-      } else {
-        isAudioMuted = false;
-        if (mp3 && (mp3.ended || mp3.paused)) {
-          if (mp3.ended) mp3.currentTime = 0;
-        }
-        playWelcomeGreeting(true);
-      }
-    }
-
     window.addEventListener("DOMContentLoaded", () => {
       loadCatalog();
       checkAuthNav();
-      const mp3 = document.getElementById("welcomeMp3");
-      if (mp3) {
-        mp3.addEventListener("play", () => {
-          welcomeAlreadyPlayed = true;
-          isAudioMuted = false;
-          removeInteractionListeners();
-          updateAudioUI("🔊 Sambutan Aktif (Mute)", false, false);
-        });
-        mp3.addEventListener("pause", () => {
-          if (!mp3.ended && !isAudioMuted) {
-            updateAudioUI("🔊 Putar Sambutan", false, false);
-          }
-        });
-        mp3.addEventListener("ended", () => {
-          if (!isAudioMuted) updateAudioUI("🔊 Putar Ulang Sambutan", false, false);
-        });
-        mp3.addEventListener("error", () => {
-          if (!mp3.dataset.triedFallback) {
-            mp3.dataset.triedFallback = "1";
-            mp3.src = "audio%20selamat%20datang%20.mpeg";
-            mp3.load();
-          }
-        });
-      }
-      playWelcomeGreeting(false);
     });
   </script>
 </body>
