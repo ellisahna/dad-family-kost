@@ -514,6 +514,11 @@ def init_db(db_path: str | None = None) -> None:
         user_count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
         if user_count == 0:
             _seed_initial_data(conn)
+        else:
+            conn.execute(
+                "UPDATE rooms SET fallback_image = ? WHERE property_type = 'ruko' AND fallback_image = ?",
+                ("images/pintu-1.jpeg", "images/pintu-6.jpeg"),
+            )
 
         conn.commit()
     finally:
@@ -680,7 +685,7 @@ def _seed_initial_data(conn) -> None:
             ]),
             "Tersedia",
             "public/assets/videos/review-type-1-lantai-bawah.mp4",
-            "images/pintu-6.jpeg",
+            "images/pintu-1.jpeg",
             "Lantai 1",
             "Unit nomor 1 merupakan ruko dengan harga sewa Rp1.200.000/bulan. Menggabungkan ruang usaha di bagian depan dan kamar tidur pribadi lengkap di dalamnya.",
         ),
