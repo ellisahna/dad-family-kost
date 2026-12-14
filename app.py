@@ -959,6 +959,22 @@ class KostAppHandler(BaseHTTPRequestHandler):
             settings = {r["key"]: r["value"] for r in settings_rows if r["key"] != "session_secret"}
             cfg = load_config()
 
+            available_videos = []
+            seen_urls = set()
+            video_dirs = [
+                (os.path.join(BASE_DIR, "public", "assets", "videos"), "public/assets/videos"),
+            ]
+            if UPLOAD_VIDEO_DIR != os.path.join(BASE_DIR, "public", "assets", "videos"):
+                video_dirs.append((UPLOAD_VIDEO_DIR, "/api/public/uploads"))
+            for folder, url_prefix in video_dirs:
+                if os.path.isdir(folder):
+                    for fname in sorted(os.listdir(folder)):
+                        if os.path.splitext(fname)[1].lower() in (".mp4", ".mov", ".webm", ".m4v"):
+                            vurl = f"{url_prefix}/{fname}"
+                            if vurl not in seen_urls:
+                                seen_urls.add(vurl)
+                                available_videos.append({"filename": fname, "url": vurl})
+
             stats = {
                 "total_kost_rooms": sum(1 for r in rooms if r["property_type"] == "kost"),
                 "total_ruko": len(rukos),
@@ -973,16 +989,16 @@ class KostAppHandler(BaseHTTPRequestHandler):
                 200,
                 {
                     "owner": owner,
+                    "is_vercel": IS_VERCEL,
                     "stats": stats,
                     "rooms": rooms,
                     "rukos": rukos,
+                    "available_videos": available_videos,
                     "tenancies": tenancies,
                     "bookings": [dict(b) for b in bookings_rows],
                     "notifications": [dict(n) for n in notif_rows],
                     "users": [dict(u) for u in users_rows],
                     "settings": settings,
-                    "fonnte_enabled": bool(cfg.get("fonnte", {}).get("enabled") and cfg.get("fonnte", {}).get("api_token")),
-                    "fonnte_token_set": bool((cfg.get("fonnte", {}).get("api_token") or "").strip()),
                 },
             )
         finally:
@@ -995,12 +1011,12 @@ class KostAppHandler(BaseHTTPRequestHandler):
             self._send_json(400, {"error": "Header Content-Length tidak valid."})
             return
 
-        max_bytes = 4_400_000 if IS_VERCEL else 50_000_000
+        max_bytes = 4_400_000 if IS_VERCEL else 200_000_000
         if length <= 0:
             self._send_json(400, {"error": "File video kosong."})
             return
         if length > max_bytes:
-            limit_mb = "4.4 MB (batas Vercel serverless)" if IS_VERCEL else "50 MB"
+            limit_mb = "4.4 MB (batas Vercel serverless)" if IS_VERCEL else "200 MB"
             self._send_json(413, {"error": f"Ukuran video melebihi batas {limit_mb}."})
             return
 
@@ -1017,12 +1033,27 @@ class KostAppHandler(BaseHTTPRequestHandler):
         os.makedirs(UPLOAD_VIDEO_DIR, exist_ok=True)
         dest_path = os.path.join(UPLOAD_VIDEO_DIR, safe_name)
 
-        raw = self.rfile.read(length)
+        written = 0
         with open(dest_path, "wb") as f:
-            f.write(raw)
+            remaining = length
+            while remaining > 0:
+                chunk = self.rfile.read(min(65536, remaining))
+                if not chunk:
+                    break
+                f.write(chunk)
+                written += len(chunk)
+                remaining -= len(chunk)
+
+        if written != length:
+            try:
+                os.remove(dest_path)
+            except OSError:
+                pass
+            self._send_json(400, {"error": "Upload terputus sebelum file selesai dikirim."})
+            return
 
         video_url = f"/api/public/uploads/{safe_name}" if IS_VERCEL else f"public/assets/videos/{safe_name}"
-        self._send_json(201, {"ok": True, "video_url": video_url, "filename": safe_name, "size": len(raw)})
+        self._send_json(201, {"ok": True, "video_url": video_url, "filename": safe_name, "size": written})
 
     def _handle_owner_create_room(self, body: dict) -> None:
         property_type = body.get("property_type", "kost")
@@ -1094,9 +1125,35 @@ class KostAppHandler(BaseHTTPRequestHandler):
                 return
 
             property_type = body.get("property_type", existing["property_type"])
+            if property_type not in ("kost", "ruko"):
+                self._send_json(400, {"error": "Kategori properti harus 'kost' atau 'ruko'."})
+                return
+
             ruko_id = body.get("ruko_id", existing["ruko_id"])
             if property_type == "kost":
                 ruko_id = None
+            else:
+                if not ruko_id:
+                    self._send_json(400, {"error": "Kamar Ruko wajib memilih bangunan Ruko."})
+                    return
+                rk_exists = conn.execute("SELECT id FROM rukos WHERE id = ?", (ruko_id,)).fetchone()
+                if not rk_exists:
+                    self._send_json(400, {"error": "Bangunan Ruko yang dipilih tidak ditemukan."})
+                    return
+
+            raw_price = body.get("price", existing["price"])
+            try:
+                parsed_price = int(raw_price) if raw_price not in (None, "") else int(existing["price"])
+            except (TypeError, ValueError):
+                self._send_json(400, {"error": "Harga sewa harus berupa angka yang valid."})
+                return
+            if parsed_price < 0:
+                self._send_json(400, {"error": "Harga sewa tidak boleh bernilai negatif."})
+                return
+
+            status_val = body.get("status", existing["status"])
+            if status_val not in ("Tersedia", "Dipesan", "Terisi"):
+                status_val = existing["status"]
 
             features_val = existing["features_json"]
             if "features" in body:
@@ -1126,9 +1183,9 @@ class KostAppHandler(BaseHTTPRequestHandler):
                     ruko_id,
                     (body.get("name") or existing["name"]).strip(),
                     (body.get("room_type") or existing["room_type"]).strip(),
-                    int(body.get("price", existing["price"])),
+                    parsed_price,
                     features_val,
-                    body.get("status", existing["status"]),
+                    status_val,
                     body.get("video_url", existing["video_url"] or ""),
                     body.get("fallback_image", existing["fallback_image"] or ""),
                     body.get("floor", existing["floor"] or "Lantai 1"),

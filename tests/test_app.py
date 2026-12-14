@@ -324,6 +324,10 @@ class DADFamilyKostTests(unittest.TestCase):
         self.assertNotIn("setFonnteEnabled", owner_html)
         self.assertIn("uploadVideoAsset", owner_html)
         self.assertIn("<video controls", owner_html)
+        self.assertIn("quickEditRoomSelect", owner_html)
+        self.assertIn("rVideoPreset", owner_html)
+        self.assertIn("cancelEditRoomBtn", owner_html)
+        self.assertIn("uploadingVideoMap", owner_html)
 
         with open(os.path.join(base_dir, "index.html"), encoding="utf-8") as f:
             index_html = f.read()
@@ -332,6 +336,54 @@ class DADFamilyKostTests(unittest.TestCase):
         with open(os.path.join(base_dir, "room.html"), encoding="utf-8") as f:
             room_html = f.read()
         self.assertNotIn("wa.me", room_html.split("async function submitRoomBooking")[1])
+
+    def test_owner_edit_room_validation_and_available_videos(self) -> None:
+        owner = InMemoryClient(self.db_path)
+        owner.request("POST", "/api/auth/login", {"username": "owner", "password": "owner123"})
+
+        st_ov, _, body_ov = owner.request("GET", "/api/owner/overview")
+        self.assertEqual(st_ov, 200)
+        ov = json.loads(body_ov)
+        self.assertIn("available_videos", ov)
+        self.assertGreaterEqual(len(ov["available_videos"]), 2)
+
+        first_room = ov["rooms"][0]
+        st_bad_price, _, _ = owner.request(
+            "PUT",
+            f"/api/owner/rooms/{first_room['id']}",
+            {"price": "bukan-angka"},
+        )
+        self.assertEqual(st_bad_price, 400)
+
+        st_bad_ruko, _, _ = owner.request(
+            "PUT",
+            f"/api/owner/rooms/{first_room['id']}",
+            {"property_type": "ruko", "ruko_id": 99999},
+        )
+        self.assertEqual(st_bad_ruko, 400)
+
+        st_ok, _, _ = owner.request(
+            "PUT",
+            f"/api/owner/rooms/{first_room['id']}",
+            {
+                "property_type": "kost",
+                "name": "Kamar 1 Updated",
+                "room_type": first_room["room_type"],
+                "price": 650000,
+                "status": "Tersedia",
+                "floor": "Lantai 1",
+                "video_url": "public/assets/videos/review-type-2-lantai-atas.mp4",
+                "features": "Kamar mandi dalam\nDapur",
+                "description": "Sudah diperbarui.",
+            },
+        )
+        self.assertEqual(st_ok, 200)
+
+        _, _, body_ov2 = owner.request("GET", "/api/owner/overview")
+        updated = next(r for r in json.loads(body_ov2)["rooms"] if r["id"] == first_room["id"])
+        self.assertEqual(updated["name"], "Kamar 1 Updated")
+        self.assertEqual(updated["price"], 650000)
+        self.assertEqual(updated["video_url"], "public/assets/videos/review-type-2-lantai-atas.mp4")
 
 
 if __name__ == "__main__":

@@ -266,10 +266,10 @@
 
     <!-- Tab Navigasi -->
     <div class="nav-tabs">
-      <button class="tab-btn active" onclick="openPanel('penghuni', this)">👥 Penghuni & Pengingat H-3</button>
-      <button class="tab-btn" onclick="openPanel('kamar', this)">🛏️ Kelola Kamar & Video</button>
-      <button class="tab-btn" onclick="openPanel('ruko', this)">🏢 Kelola Ruko</button>
-      <button class="tab-btn" onclick="openPanel('booking', this)">📩 Booking & Pengaturan</button>
+      <button class="tab-btn active" data-tab="penghuni" onclick="openPanel('penghuni', this)">👥 Penghuni & Pengingat H-3</button>
+      <button class="tab-btn" data-tab="kamar" onclick="openPanel('kamar', this)">🛏️ Kelola Kamar & Video</button>
+      <button class="tab-btn" data-tab="ruko" onclick="openPanel('ruko', this)">🏢 Kelola Ruko</button>
+      <button class="tab-btn" data-tab="booking" onclick="openPanel('booking', this)">📩 Booking & Pengaturan</button>
     </div>
 
     <!-- ========================================================== -->
@@ -379,12 +379,27 @@
     <!-- TAB 2: KELOLA KAMAR KOST & KAMAR RUKO + VIDEO              -->
     <!-- ========================================================== -->
     <section class="panel" id="panel-kamar">
-      <div class="card">
+      <div class="card" id="roomFormCard">
         <div class="card-header">
-          <h2 id="roomFormTitle">➕ Tambah Kamar Baru (Kost / Ruko)</h2>
+          <div>
+            <h2 id="roomFormTitle">➕ Tambah Kamar Baru (Kost / Ruko)</h2>
+            <p id="roomFormHint" style="font-size:0.84rem; color:var(--text-muted); margin-top:0.2rem;">
+              Untuk mengedit kamar yang sudah ada, pilih unit di sebelah kanan atau klik tombol <strong>Edit</strong> pada tabel di bawah.
+            </p>
+          </div>
+          <div style="min-width:240px;">
+            <select id="quickEditRoomSelect" onchange="handleQuickEditSelect(this.value)" style="width:100%; padding:0.55rem 0.8rem; border:1.5px solid var(--border-warm); border-radius:9px; background:var(--cream-card); font-family:inherit; font-size:0.84rem; font-weight:600;">
+              <option value="">-- Pilih Kamar untuk Diedit --</option>
+            </select>
+          </div>
         </div>
+        <div id="vercelDbNotice" style="display:none; background:#fff7ed; border:1px solid #fdba74; color:#9a3412; padding:0.75rem 1rem; border-radius:10px; font-size:0.82rem; margin-bottom:1rem;">
+          ℹ️ <strong>Info Vercel:</strong> Penyimpanan SQLite sementara di Vercel dapat kembali ke data awal saat server serverless restart, dan batas upload file via serverless maksimal 4.4 MB. Untuk edit permanen + upload video hingga 200 MB, jalankan server lokal (<code>python app.py</code>).
+        </div>
+        <div id="roomFormError" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:var(--danger); padding:0.75rem 1rem; border-radius:10px; font-size:0.84rem; font-weight:600; margin-bottom:1rem;"></div>
         <form id="roomForm" onsubmit="saveRoom(event)">
           <input type="hidden" id="editRoomId">
+          <input type="hidden" id="rFallbackImage">
           <div class="form-grid">
             <div class="form-group">
               <label>Kategori Properti</label>
@@ -422,12 +437,15 @@
               <input type="text" id="rFloor" value="Lantai 1">
             </div>
             <div class="form-group">
-              <label>Upload Tour Video Kamar (.mp4 / .mov / .webm)</label>
+              <label>Tour Video Kamar (.mp4 / .mov / .webm)</label>
               <input type="hidden" id="rVideo">
-              <input type="file" id="rVideoFile" accept="video/mp4,video/webm,video/quicktime,video/*" onchange="uploadVideoAsset(this, 'rVideo', 'rVideoPreview', 'rVideoStatus', 'rVideoClearBtn')">
+              <select id="rVideoPreset" onchange="selectExistingVideo(this.value, 'rVideo', 'rVideoFile', 'rVideoPreview', 'rVideoStatus', 'rVideoClearBtn')" style="margin-bottom:0.45rem;">
+                <option value="">-- Pilih Video yang Sudah Ada atau Upload Baru --</option>
+              </select>
+              <input type="file" id="rVideoFile" accept="video/mp4,video/webm,video/quicktime,video/*" onchange="uploadVideoAsset(this, 'rVideo', 'rVideoPreview', 'rVideoStatus', 'rVideoClearBtn', 'rVideoPreset')">
               <div id="rVideoStatus" style="font-size:0.78rem; color:var(--text-muted); margin-top:0.3rem;">Belum ada video dipilih</div>
               <video id="rVideoPreview" controls playsinline preload="metadata" style="display:none; width:100%; max-height:200px; border-radius:10px; margin-top:0.5rem; background:#1c120b;"></video>
-              <button type="button" id="rVideoClearBtn" class="btn btn-sm btn-secondary" style="display:none; margin-top:0.4rem;" onclick="clearUploadedVideo('rVideo', 'rVideoFile', 'rVideoPreview', 'rVideoStatus', 'rVideoClearBtn')">🗑 Hapus Video</button>
+              <button type="button" id="rVideoClearBtn" class="btn btn-sm btn-secondary" style="display:none; margin-top:0.4rem;" onclick="clearUploadedVideo('rVideo', 'rVideoFile', 'rVideoPreview', 'rVideoStatus', 'rVideoClearBtn', 'rVideoPreset')">🗑 Hapus Video</button>
             </div>
           </div>
           <div class="form-grid">
@@ -440,9 +458,9 @@
               <textarea id="rDesc" rows="3" placeholder="Deskripsi kondisi kamar..."></textarea>
             </div>
           </div>
-          <div style="display:flex; gap:0.6rem;">
-            <button type="submit" class="btn">💾 Simpan Data Kamar</button>
-            <button type="button" class="btn btn-secondary" onclick="resetRoomForm()">Batal Edit</button>
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <button type="submit" id="roomSubmitBtn" class="btn">💾 Simpan Data Kamar</button>
+            <button type="button" id="cancelEditRoomBtn" class="btn btn-secondary" style="display:none;" onclick="resetRoomForm()">Batal Edit</button>
           </div>
         </form>
       </div>
@@ -581,6 +599,7 @@
 
   <script>
     let overviewData = null;
+    const uploadingVideoMap = {};
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -594,10 +613,19 @@
     }
 
     function openPanel(id, btn) {
+      const targetPanel = document.getElementById("panel-" + id);
+      if (!targetPanel) return;
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("panel-" + id).classList.add("active");
-      if (btn) btn.classList.add("active");
+      targetPanel.classList.add("active");
+      const activeBtn = btn || document.querySelector(`.tab-btn[data-tab="${id}"]`);
+      if (activeBtn) activeBtn.classList.add("active");
+      try {
+        sessionStorage.setItem("dfk_owner_tab", id);
+        if (window.location.hash !== "#" + id) {
+          history.replaceState(null, "", "#" + id);
+        }
+      } catch (e) {}
     }
 
     function toggleRukoSelect() {
@@ -608,12 +636,16 @@
     async function loadOverview() {
       const res = await fetch("/api/owner/overview");
       if (res.status === 401) {
-        window.location.href = "/login?next=/owner";
+        window.location.href = "/login?next=" + encodeURIComponent("/owner" + (window.location.hash || ""));
         return;
       }
       if (res.status === 403) {
         alert("Akses ditolak! Halaman ini khusus Owner.");
         window.location.href = "/tenant";
+        return;
+      }
+      if (!res.ok) {
+        showToast("Gagal memuat data dashboard. Coba refresh halaman.");
         return;
       }
       overviewData = await res.json();
@@ -646,6 +678,26 @@
 
       const rukoSel = document.getElementById("rRukoId");
       rukoSel.innerHTML = d.rukos.map(rk => `<option value="${rk.id}">${rk.name}</option>`).join("");
+
+      const vercelNotice = document.getElementById("vercelDbNotice");
+      if (vercelNotice) vercelNotice.style.display = d.is_vercel ? "block" : "none";
+
+      const quickEditSel = document.getElementById("quickEditRoomSelect");
+      if (quickEditSel) {
+        const curEditVal = document.getElementById("editRoomId").value || "";
+        quickEditSel.innerHTML = `<option value="">-- Pilih Kamar untuk Diedit --</option>` +
+          d.rooms.map(r => `<option value="${r.id}">#${r.id} • ${r.name}</option>`).join("");
+        quickEditSel.value = curEditVal;
+      }
+
+      const presetSel = document.getElementById("rVideoPreset");
+      if (presetSel) {
+        const curVideoVal = document.getElementById("rVideo").value || "";
+        const videos = d.available_videos || [];
+        presetSel.innerHTML = `<option value="">-- Pilih Video yang Sudah Ada atau Upload Baru --</option>` +
+          videos.map(v => `<option value="${v.url}">${v.filename}</option>`).join("");
+        presetSel.value = videos.some(v => v.url === curVideoVal) ? curVideoVal : "";
+      }
 
       // Render Tenancies
       const tBody = document.getElementById("tenanciesBody");
@@ -845,18 +897,29 @@
       }
     }
 
-    function clearUploadedVideo(hiddenId, fileInputId, previewId, statusId, clearBtnId) {
+    function selectExistingVideo(val, hiddenId, fileInputId, previewId, statusId, clearBtnId) {
+      document.getElementById(hiddenId).value = val || "";
+      document.getElementById(fileInputId).value = "";
+      showVideoPreview(previewId, statusId, clearBtnId, val || "", val ? "✅ Video dipilih dari daftar server (siap diputar)" : "");
+    }
+
+    function clearUploadedVideo(hiddenId, fileInputId, previewId, statusId, clearBtnId, presetId) {
       document.getElementById(hiddenId).value = "";
       document.getElementById(fileInputId).value = "";
+      if (presetId && document.getElementById(presetId)) {
+        document.getElementById(presetId).value = "";
+      }
       showVideoPreview(previewId, statusId, clearBtnId, "", "");
     }
 
-    async function uploadVideoAsset(fileInput, hiddenId, previewId, statusId, clearBtnId) {
+    async function uploadVideoAsset(fileInput, hiddenId, previewId, statusId, clearBtnId, presetId) {
       const file = fileInput.files && fileInput.files[0];
       if (!file) return;
 
+      const prevSavedUrl = document.getElementById(hiddenId).value || "";
       const localObjUrl = URL.createObjectURL(file);
-      showVideoPreview(previewId, statusId, clearBtnId, localObjUrl, `⏳ Mengunggah ${file.name}...`);
+      uploadingVideoMap[hiddenId] = true;
+      showVideoPreview(previewId, statusId, clearBtnId, localObjUrl, `⏳ Mengunggah ${file.name}... harap tunggu sebelum menyimpan`);
 
       try {
         const res = await fetch(`/api/owner/upload-video?filename=${encodeURIComponent(file.name)}`, {
@@ -866,42 +929,108 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          showVideoPreview(previewId, statusId, clearBtnId, localObjUrl, `⚠️ ${data.error || "Gagal mengunggah video."}`);
+          const errMsg = res.status === 413
+            ? (data.error || "Ukuran video melebihi batas upload server (4.4 MB di Vercel / 200 MB di lokal).")
+            : (data.error || `Gagal mengunggah video (HTTP ${res.status}).`);
+          document.getElementById(hiddenId).value = prevSavedUrl;
+          fileInput.value = "";
+          showVideoPreview(
+            previewId,
+            statusId,
+            clearBtnId,
+            prevSavedUrl,
+            `⚠️ ${errMsg}`
+          );
+          alert(errMsg);
           return;
         }
         document.getElementById(hiddenId).value = data.video_url;
+        if (presetId && document.getElementById(presetId)) {
+          document.getElementById(presetId).value = "";
+        }
         showVideoPreview(previewId, statusId, clearBtnId, data.video_url, `✅ Video terunggah (${file.name})`);
         showToast("Video berhasil diunggah dan siap di-preview!");
       } catch (err) {
-        showVideoPreview(previewId, statusId, clearBtnId, localObjUrl, "⚠️ Gagal menghubungi server saat upload video.");
+        document.getElementById(hiddenId).value = prevSavedUrl;
+        fileInput.value = "";
+        showVideoPreview(previewId, statusId, clearBtnId, prevSavedUrl, "⚠️ Gagal menghubungi server saat upload video.");
+        alert("Gagal menghubungi server saat mengunggah video.");
+      } finally {
+        uploadingVideoMap[hiddenId] = false;
+        URL.revokeObjectURL(localObjUrl);
+      }
+    }
+
+    function handleQuickEditSelect(val) {
+      if (!val) {
+        resetRoomForm();
+        return;
+      }
+      editRoom(Number(val));
+    }
+
+    function showRoomFormError(msg) {
+      const box = document.getElementById("roomFormError");
+      if (!box) return;
+      if (msg) {
+        box.textContent = msg;
+        box.style.display = "block";
+      } else {
+        box.textContent = "";
+        box.style.display = "none";
       }
     }
 
     function editRoom(id) {
-      const r = overviewData.rooms.find(x => x.id === id);
+      if (!overviewData || !overviewData.rooms) return;
+      const r = overviewData.rooms.find(x => Number(x.id) === Number(id));
       if (!r) return;
+      openPanel("kamar");
+      showRoomFormError("");
       document.getElementById("roomFormTitle").textContent = `✏️ Edit Kamar #${r.id}: ${r.name}`;
+      document.getElementById("roomFormCard").style.border = "2px solid var(--caramel-accent)";
+      document.getElementById("cancelEditRoomBtn").style.display = "inline-block";
+      document.getElementById("roomSubmitBtn").textContent = "💾 Simpan Perubahan Kamar";
       document.getElementById("editRoomId").value = r.id;
-      document.getElementById("rPropType").value = r.property_type;
+      document.getElementById("rFallbackImage").value = r.fallback_image || "images/interior-kamar.jpeg";
+      const quickSel = document.getElementById("quickEditRoomSelect");
+      if (quickSel) quickSel.value = String(r.id);
+
+      document.getElementById("rPropType").value = r.property_type || "kost";
       toggleRukoSelect();
-      if (r.ruko_id) document.getElementById("rRukoId").value = r.ruko_id;
-      document.getElementById("rName").value = r.name;
-      document.getElementById("rType").value = r.room_type;
-      document.getElementById("rPrice").value = r.price;
-      document.getElementById("rStatus").value = r.status;
+      if (r.ruko_id) document.getElementById("rRukoId").value = String(r.ruko_id);
+      document.getElementById("rName").value = r.name || "";
+      document.getElementById("rType").value = r.room_type || "";
+      document.getElementById("rPrice").value = r.price != null ? r.price : 700000;
+      document.getElementById("rStatus").value = r.status || "Tersedia";
       document.getElementById("rFloor").value = r.floor || "Lantai 1";
       document.getElementById("rVideo").value = r.video_url || "";
       document.getElementById("rVideoFile").value = "";
+      const presetSel = document.getElementById("rVideoPreset");
+      if (presetSel) {
+        const hasOption = Array.from(presetSel.options).some(o => o.value === (r.video_url || ""));
+        presetSel.value = hasOption ? (r.video_url || "") : "";
+      }
       showVideoPreview("rVideoPreview", "rVideoStatus", "rVideoClearBtn", r.video_url || "", r.video_url ? "✅ Video tersimpan (klik Play untuk preview)" : "");
       document.getElementById("rFeatures").value = (r.features || []).join("\n");
       document.getElementById("rDesc").value = r.description || "";
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      document.getElementById("roomFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => { document.getElementById("rName").focus({ preventScroll: true }); }, 250);
     }
 
     function resetRoomForm() {
+      showRoomFormError("");
       document.getElementById("roomForm").reset();
       document.getElementById("editRoomId").value = "";
+      document.getElementById("rFallbackImage").value = "";
       document.getElementById("rVideo").value = "";
+      const quickSel = document.getElementById("quickEditRoomSelect");
+      if (quickSel) quickSel.value = "";
+      const presetSel = document.getElementById("rVideoPreset");
+      if (presetSel) presetSel.value = "";
+      document.getElementById("roomFormCard").style.border = "";
+      document.getElementById("cancelEditRoomBtn").style.display = "none";
+      document.getElementById("roomSubmitBtn").textContent = "💾 Simpan Data Kamar";
       showVideoPreview("rVideoPreview", "rVideoStatus", "rVideoClearBtn", "", "");
       document.getElementById("roomFormTitle").textContent = "➕ Tambah Kamar Baru (Kost / Ruko)";
       toggleRukoSelect();
@@ -909,33 +1038,65 @@
 
     async function saveRoom(e) {
       e.preventDefault();
+      showRoomFormError("");
+      if (uploadingVideoMap["rVideo"]) {
+        showRoomFormError("⏳ Video masih dalam proses upload. Tunggu hingga upload selesai lalu klik Simpan lagi.");
+        return;
+      }
+
       const editId = document.getElementById("editRoomId").value;
+      const priceVal = Number(document.getElementById("rPrice").value);
+      if (!Number.isFinite(priceVal) || priceVal < 0) {
+        showRoomFormError("Harga sewa harus berupa angka yang valid.");
+        return;
+      }
+
+      const submitBtn = document.getElementById("roomSubmitBtn");
+      const prevBtnText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "⏳ Menyimpan...";
+
       const payload = {
         property_type: document.getElementById("rPropType").value,
         ruko_id: document.getElementById("rPropType").value === "ruko" ? Number(document.getElementById("rRukoId").value) : null,
         name: document.getElementById("rName").value.trim(),
         room_type: document.getElementById("rType").value.trim(),
-        price: Number(document.getElementById("rPrice").value),
+        price: Math.round(priceVal),
         status: document.getElementById("rStatus").value,
         floor: document.getElementById("rFloor").value.trim(),
         video_url: document.getElementById("rVideo").value.trim(),
         features: document.getElementById("rFeatures").value,
         description: document.getElementById("rDesc").value.trim()
       };
+      const fbImg = document.getElementById("rFallbackImage").value.trim();
+      if (fbImg) payload.fallback_image = fbImg;
+
       const url = editId ? `/api/owner/rooms/${editId}` : "/api/owner/rooms";
       const method = editId ? "PUT" : "POST";
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      if (res.ok) {
-        showToast(editId ? "Kamar diperbarui!" : "Kamar baru ditambahkan!");
-        resetRoomForm();
-        loadOverview();
-      } else {
-        const d = await res.json();
-        alert(d.error || "Gagal menyimpan kamar.");
+
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (res.status === 401) {
+          window.location.href = "/login?next=" + encodeURIComponent("/owner#kamar");
+          return;
+        }
+        const d = await res.json().catch(() => ({}));
+        if (res.ok) {
+          showToast(editId ? "Perubahan kamar berhasil disimpan!" : "Kamar baru ditambahkan!");
+          resetRoomForm();
+          await loadOverview();
+        } else {
+          showRoomFormError(d.error || `Gagal menyimpan kamar (HTTP ${res.status}). Data edit Anda tidak dihapus, silakan periksa kembali.`);
+        }
+      } catch (err) {
+        showRoomFormError("Gagal menghubungi server saat menyimpan kamar. Data edit Anda tetap aman di form ini.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = document.getElementById("editRoomId").value ? "💾 Simpan Perubahan Kamar" : prevBtnText;
       }
     }
 
@@ -950,6 +1111,10 @@
 
     async function createRuko(e) {
       e.preventDefault();
+      if (uploadingVideoMap["rkVideo"]) {
+        alert("Video ruko masih dalam proses upload. Tunggu sebentar hingga selesai.");
+        return;
+      }
       const res = await fetch("/api/owner/rukos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -966,6 +1131,9 @@
         e.target.reset();
         clearUploadedVideo("rkVideo", "rkVideoFile", "rkVideoPreview", "rkVideoStatus", "rkVideoClearBtn");
         loadOverview();
+      } else {
+        const d = await res.json().catch(() => ({}));
+        alert(d.error || "Gagal menambahkan ruko.");
       }
     }
 
@@ -1010,6 +1178,13 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       document.getElementById("tCheckIn").value = new Date().toISOString().slice(0, 10);
+      const hashTab = (window.location.hash || "").replace("#", "");
+      let savedTab = "";
+      try { savedTab = sessionStorage.getItem("dfk_owner_tab") || ""; } catch (e) {}
+      const initialTab = ["penghuni", "kamar", "ruko", "booking"].includes(hashTab)
+        ? hashTab
+        : (["penghuni", "kamar", "ruko", "booking"].includes(savedTab) ? savedTab : "penghuni");
+      openPanel(initialTab);
       loadOverview();
     });
   </script>
