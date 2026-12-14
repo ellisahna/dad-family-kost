@@ -7,6 +7,8 @@ import hmac
 import json
 import mimetypes
 import os
+import re
+import tempfile
 import threading
 import time
 import urllib.parse
@@ -32,6 +34,11 @@ from notifier import run_h3_reminder_check
 
 SESSION_COOKIE_NAME = "dfk_session"
 SESSION_TTL_SECONDS = 60 * 60 * 24 * 7  # 7 days
+UPLOAD_VIDEO_DIR = (
+    os.path.join(tempfile.gettempdir(), "dfk_uploads")
+    if IS_VERCEL
+    else os.path.join(BASE_DIR, "public", "assets", "videos")
+)
 
 # Ensure video/audio MIME types are always registered on Windows
 mimetypes.add_type("video/mp4", ".mp4")
@@ -221,6 +228,17 @@ class KostAppHandler(BaseHTTPRequestHandler):
         if not safe_path.startswith(BASE_DIR) or not os.path.isfile(safe_path):
             self._send_json(404, {"error": "File tidak ditemukan."})
             return
+        cache_header = None
+        if safe_path.endswith(".html"):
+            cache_header = "no-store"
+        elif rel_path.lstrip("/\\").startswith(("images/", "public/")):
+            cache_header = "public, max-age=3600"
+        self._serve_absolute_file(safe_path, cache_header)
+
+    def _serve_absolute_file(self, safe_path: str, cache_header: str | None = None) -> None:
+        if not os.path.isfile(safe_path):
+            self._send_json(404, {"error": "File tidak ditemukan."})
+            return
 
         ctype, _ = mimetypes.guess_type(safe_path)
         if not ctype:
@@ -267,10 +285,8 @@ class KostAppHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Content-Length", str(file_size))
-        if safe_path.endswith(".html"):
-            self.send_header("Cache-Control", "no-store")
-        elif rel_path.lstrip("/\\").startswith(("images/", "public/")):
-            self.send_header("Cache-Control", "public, max-age=3600")
+        if cache_header:
+            self.send_header("Cache-Control", cache_header)
         self.end_headers()
         try:
             with open(safe_path, "rb") as f:
@@ -413,6 +429,14 @@ class KostAppHandler(BaseHTTPRequestHandler):
             self._handle_get_room_detail(int(room_id_str))
             return
 
+        if path.startswith("/api/public/uploads/"):
+            raw_name = path.split("/api/public/uploads/", 1)[1].strip("/")
+            if not re.fullmatch(r"[A-Za-z0-9._-]+", raw_name):
+                self._send_json(404, {"error": "File tidak ditemukan."})
+                return
+            self._serve_absolute_file(os.path.join(UPLOAD_VIDEO_DIR, raw_name), "public, max-age=3600")
+            return
+
         if path == "/api/tenant/dashboard":
             user = self._get_session_user()
             if not user:
@@ -436,6 +460,14 @@ class KostAppHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+
+        if path == "/api/owner/upload-video":
+            owner = self._require_owner_api()
+            if not owner:
+                return
+            self._handle_owner_upload_video(parsed.query)
+            return
+
         body = self._read_json_body()
         if body is None:
             self._send_json(400, {"error": "Payload JSON tidak valid."})
@@ -735,10 +767,12 @@ class KostAppHandler(BaseHTTPRequestHandler):
 
             room_data = _row_to_room_dict(row)
             v_url = room_data["video_url"]
+            upload_file = v_url.split("/api/public/uploads/", 1)[1].strip("/") if v_url.startswith("/api/public/uploads/") else ""
             room_data["video_exists"] = bool(
                 v_url
                 and (
                     (not v_url.startswith("http") and os.path.isfile(os.path.join(BASE_DIR, v_url.lstrip("/\\"))))
+                    or (upload_file and os.path.isfile(os.path.join(UPLOAD_VIDEO_DIR, upload_file)))
                     or (IS_VERCEL and v_url.lstrip("/\\").startswith(("public/", "images/")))
                 )
             )
@@ -953,6 +987,42 @@ class KostAppHandler(BaseHTTPRequestHandler):
             )
         finally:
             conn.close()
+
+    def _handle_owner_upload_video(self, query_str: str) -> None:
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            self._send_json(400, {"error": "Header Content-Length tidak valid."})
+            return
+
+        max_bytes = 4_400_000 if IS_VERCEL else 50_000_000
+        if length <= 0:
+            self._send_json(400, {"error": "File video kosong."})
+            return
+        if length > max_bytes:
+            limit_mb = "4.4 MB (batas Vercel serverless)" if IS_VERCEL else "50 MB"
+            self._send_json(413, {"error": f"Ukuran video melebihi batas {limit_mb}."})
+            return
+
+        qs = urllib.parse.parse_qs(query_str)
+        orig_name = (qs.get("filename") or ["video-kamar.mp4"])[0]
+        base, ext = os.path.splitext(os.path.basename(orig_name))
+        ext = ext.lower()
+        if ext not in (".mp4", ".mov", ".webm", ".m4v"):
+            self._send_json(400, {"error": "Format video harus .mp4, .mov, .webm, atau .m4v."})
+            return
+
+        slug = re.sub(r"[^a-zA-Z0-9_-]+", "-", base).strip("-").lower() or "video-kamar"
+        safe_name = f"{slug}-{int(time.time())}{ext}"
+        os.makedirs(UPLOAD_VIDEO_DIR, exist_ok=True)
+        dest_path = os.path.join(UPLOAD_VIDEO_DIR, safe_name)
+
+        raw = self.rfile.read(length)
+        with open(dest_path, "wb") as f:
+            f.write(raw)
+
+        video_url = f"/api/public/uploads/{safe_name}" if IS_VERCEL else f"public/assets/videos/{safe_name}"
+        self._send_json(201, {"ok": True, "video_url": video_url, "filename": safe_name, "size": len(raw)})
 
     def _handle_owner_create_room(self, body: dict) -> None:
         property_type = body.get("property_type", "kost")
@@ -1298,7 +1368,7 @@ class KostAppHandler(BaseHTTPRequestHandler):
         finally:
             conn.close()
 
-        # Also update config.json when Fonnte settings are provided
+        # Also update config.json when basic contact/social settings are provided
         cfg = load_config()
         cfg_changed = False
         if "tiktok_url" in body and body["tiktok_url"]:
@@ -1306,12 +1376,6 @@ class KostAppHandler(BaseHTTPRequestHandler):
             cfg_changed = True
         if "owner_whatsapp" in body and body["owner_whatsapp"]:
             cfg["owner_whatsapp"] = str(body["owner_whatsapp"]).strip()
-            cfg_changed = True
-        if "fonnte_enabled" in body:
-            cfg.setdefault("fonnte", {})["enabled"] = bool(body["fonnte_enabled"])
-            cfg_changed = True
-        if "fonnte_api_token" in body and str(body["fonnte_api_token"]).strip():
-            cfg.setdefault("fonnte", {})["api_token"] = str(body["fonnte_api_token"]).strip()
             cfg_changed = True
 
         if cfg_changed:

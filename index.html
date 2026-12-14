@@ -1644,7 +1644,7 @@
       <div>
         <div class="form-header">
           <h3>Formulir Pertanyaan & Booking</h3>
-          <p>Data pemesanan tercatat di sistem & langsung membuka pesan WhatsApp ke pemilik.</p>
+          <p>Isi formulir di bawah untuk mencatat pemesanan atau jadwal survey kamar langsung di sistem.</p>
         </div>
 
         <form onsubmit="handleBooking(event)">
@@ -1653,7 +1653,7 @@
             <input type="text" id="nama" placeholder="Contoh: Budi Santoso" required>
           </div>
           <div class="form-group">
-            <label for="hp">Nomor WhatsApp Anda</label>
+            <label for="hp">Nomor HP / Telepon Anda</label>
             <input type="tel" id="hp" placeholder="Contoh: 081234567890" required>
           </div>
           <div class="form-group">
@@ -1671,7 +1671,7 @@
             <textarea id="catatan" rows="3" placeholder="Tuliskan jika ingin janjian survey lokasi terlebih dahulu..."></textarea>
           </div>
           <button type="submit" class="btn-submit">
-            💬 Kirim Pemesanan ke Pak Sutrisno
+            📩 Kirim Pemesanan / Jadwal Survey
           </button>
           <div id="bookingFeedback" class="booking-feedback"></div>
         </form>
@@ -2004,7 +2004,7 @@
       const catatan = document.getElementById("catatan").value.trim();
       const feedback = document.getElementById("bookingFeedback");
 
-      // Simpan ke database jika server backend aktif
+      // Simpan ke database sistem
       try {
         const resp = await fetch("/api/public/bookings", {
           method: "POST",
@@ -2019,12 +2019,17 @@
         });
         if (resp.ok) {
           feedback.className = "booking-feedback success";
-          feedback.textContent = "✅ Pemesanan berhasil dicatat di sistem & membuka WhatsApp Pak Sutrisno...";
+          feedback.textContent = `✅ Pemesanan untuk ${roomLabel} berhasil dicatat di sistem! Pengelola akan segera menghubungi Anda.`;
+          e.target.reset();
+        } else {
+          const errData = await resp.json().catch(() => ({}));
+          feedback.className = "booking-feedback success";
+          feedback.textContent = errData.error || "⚠️ Gagal mencatat pemesanan. Silakan periksa kembali isian Anda.";
         }
-      } catch (err) {}
-
-      const pesan = `Halo Pak Sutrisno (DAD Family Kost),%0A%0ASaya ingin menanyakan/memesan kamar:%0A- *Nama:* ${encodeURIComponent(nama)}%0A- *No. WhatsApp:* ${encodeURIComponent(hp)}%0A- *Pilihan Unit:* ${encodeURIComponent(roomLabel)}%0A- *Rencana Masuk:* ${encodeURIComponent(tanggal)}%0A- *Catatan / Survey:* ${encodeURIComponent(catatan || '-')}%0A%0AApakah unit tersebut tersedia? Terima kasih!`;
-      window.open(`https://wa.me/${CONFIG_OWNER_WA}?text=${pesan}`, "_blank");
+      } catch (err) {
+        feedback.className = "booking-feedback success";
+        feedback.textContent = "⚠️ Tidak dapat terhubung ke server untuk mencatat pemesanan.";
+      }
     }
 
     // ==========================================================
