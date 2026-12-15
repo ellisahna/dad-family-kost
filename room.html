@@ -326,7 +326,7 @@
       <!-- Kiri: Pemutar Video Utama & Spesifikasi -->
       <div class="card">
         <div class="video-stage">
-          <video id="roomVideoPlayer" controls playsinline preload="metadata">
+          <video id="roomVideoPlayer" controls muted playsinline preload="metadata">
             Browser Anda tidak mendukung pemutar video HTML5.
           </video>
 
@@ -348,7 +348,7 @@
             <button type="button" class="btn-play-ctrl" id="playPauseBtn" onclick="togglePlayPause()">▶ Play / Pause Video</button>
             <span id="videoStatusLabel" style="font-size:0.84rem; color:var(--text-muted);">Video Utama Kamar</span>
           </div>
-          <span style="font-size:0.8rem; color:var(--medium-brown); font-weight:600;">🎥 Format MP4 • Kontrol Aktif</span>
+          <span style="font-size:0.8rem; color:var(--medium-brown); font-weight:600;">🔇 Mode Tanpa Suara • Format MP4</span>
         </div>
 
         <div class="room-content">
@@ -437,9 +437,26 @@
       document.getElementById("videoFallback").classList.add("visible");
     }
 
+    function enforceSilentVideo(video) {
+      if (!video) return;
+      video.defaultMuted = true;
+      video.muted = true;
+      video.volume = 0;
+      if (!video.dataset.silentBound) {
+        video.dataset.silentBound = "1";
+        video.addEventListener("volumechange", () => {
+          if (!video.muted || video.volume !== 0) {
+            video.muted = true;
+            video.volume = 0;
+          }
+        });
+      }
+    }
+
     function togglePlayPause() {
       const video = document.getElementById("roomVideoPlayer");
       if (!video || document.getElementById("videoFallback").classList.contains("visible")) return;
+      enforceSilentVideo(video);
       if (video.paused) {
         video.play().catch(() => {});
       } else {
@@ -515,8 +532,9 @@
       const ul = document.getElementById("roomFeatures");
       ul.innerHTML = (room.features || []).map(f => `<li>✔ ${f}</li>`).join("");
 
-      // Setup video player (bukan foto sebagai media utama)
+      // Setup video player (bukan foto sebagai media utama) dalam mode tanpa suara
       const video = document.getElementById("roomVideoPlayer");
+      enforceSilentVideo(video);
       const vUrl = (room.video_url || "").trim();
 
       if (!vUrl || (room.video_exists === false && !vUrl.startsWith("http"))) {
