@@ -125,9 +125,21 @@ class DADFamilyKostTests(unittest.TestCase):
         self.assertEqual(len(data["kost_rooms"]), 5)
         self.assertGreaterEqual(len(data["rukos"]), 1)
 
+        self.assertEqual(
+            [r["fallback_image"] for r in data["kost_rooms"]],
+            [
+                "images/pintu-2.jpeg",
+                "images/pintu-3.jpeg",
+                "images/pintu-4.jpeg",
+                "images/pintu-5.jpeg",
+                "images/pintu-6.jpeg",
+            ],
+        )
+
         first_ruko = data["rukos"][0]
         self.assertEqual(len(first_ruko["rooms"]), 1)
         self.assertEqual(first_ruko["available_rooms"], 1)
+        self.assertEqual(first_ruko["rooms"][0]["fallback_image"], "images/pintu-1.jpeg")
 
         ruko_room_id = first_ruko["rooms"][0]["id"]
         st2, _, detail_body = client.request("GET", f"/api/public/rooms/{ruko_room_id}")
@@ -476,6 +488,57 @@ class DADFamilyKostTests(unittest.TestCase):
             ensure_db_initialized(pg_url)
             ensure_db_initialized(pg_url)
             mock_init.assert_called_once_with(pg_url)
+
+    def test_door_image_migration_is_idempotent(self) -> None:
+        conn = get_connection(self.db_path)
+        try:
+            conn.execute("DELETE FROM settings WHERE key = 'door_image_order_v2'")
+            kost_rows = conn.execute(
+                "SELECT id FROM rooms WHERE property_type = 'kost' ORDER BY id ASC"
+            ).fetchall()
+            for idx, row in enumerate(kost_rows, start=1):
+                conn.execute(
+                    "UPDATE rooms SET fallback_image = ? WHERE id = ?",
+                    (f"images/pintu-{idx}.jpeg", row["id"]),
+                )
+            conn.execute(
+                "UPDATE rooms SET fallback_image = ? WHERE property_type = 'ruko'",
+                ("images/pintu-6.jpeg",),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+        init_db(self.db_path)
+        init_db(self.db_path)
+
+        conn = get_connection(self.db_path)
+        try:
+            kost_imgs = [
+                r["fallback_image"]
+                for r in conn.execute(
+                    "SELECT fallback_image FROM rooms WHERE property_type = 'kost' ORDER BY id ASC"
+                ).fetchall()
+            ]
+            ruko_imgs = [
+                r["fallback_image"]
+                for r in conn.execute(
+                    "SELECT fallback_image FROM rooms WHERE property_type = 'ruko' ORDER BY id ASC"
+                ).fetchall()
+            ]
+            self.assertEqual(
+                kost_imgs,
+                [
+                    "images/pintu-2.jpeg",
+                    "images/pintu-3.jpeg",
+                    "images/pintu-4.jpeg",
+                    "images/pintu-5.jpeg",
+                    "images/pintu-6.jpeg",
+                ],
+            )
+            self.assertEqual(ruko_imgs, ["images/pintu-1.jpeg"])
+        finally:
+            conn.close()
 
 
 if __name__ == "__main__":

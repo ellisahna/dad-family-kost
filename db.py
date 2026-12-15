@@ -514,11 +514,29 @@ def init_db(db_path: str | None = None) -> None:
         user_count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
         if user_count == 0:
             _seed_initial_data(conn)
-        else:
             conn.execute(
-                "UPDATE rooms SET fallback_image = ? WHERE property_type = 'ruko' AND fallback_image = ?",
-                ("images/pintu-1.jpeg", "images/pintu-6.jpeg"),
+                "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
+                ("door_image_order_v2", "1"),
             )
+        else:
+            migrated = conn.execute(
+                "SELECT value FROM settings WHERE key = ?",
+                ("door_image_order_v2",),
+            ).fetchone()
+            if not migrated:
+                conn.execute(
+                    "UPDATE rooms SET fallback_image = ? WHERE property_type = 'ruko' AND fallback_image = ?",
+                    ("images/pintu-1.jpeg", "images/pintu-6.jpeg"),
+                )
+                for old_num in range(5, 0, -1):
+                    conn.execute(
+                        "UPDATE rooms SET fallback_image = ? WHERE property_type = 'kost' AND fallback_image = ?",
+                        (f"images/pintu-{old_num + 1}.jpeg", f"images/pintu-{old_num}.jpeg"),
+                    )
+                conn.execute(
+                    "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
+                    ("door_image_order_v2", "1"),
+                )
 
         conn.commit()
     finally:
@@ -561,7 +579,7 @@ def _seed_initial_data(conn) -> None:
             ]),
             "Terisi",
             "public/assets/videos/review-type-1-lantai-bawah.mp4",
-            "images/pintu-1.jpeg",
+            "images/pintu-2.jpeg",
             "Lantai 1",
             "Kos Kosongan (Rp600.000/bulan): kamar tanpa furnitur dengan kamar mandi dalam dan akses tempat dapur.",
         ),
@@ -581,7 +599,7 @@ def _seed_initial_data(conn) -> None:
             ]),
             "Terisi",
             "public/assets/videos/review-type-1-lantai-bawah.mp4",
-            "images/pintu-2.jpeg",
+            "images/pintu-3.jpeg",
             "Lantai 1",
             "Kos Isian (Rp750.000/bulan): dilengkapi spring bed, kipas angin, meja dan kursi, lemari, kamar mandi dalam, serta akses tempat dapur.",
         ),
@@ -601,7 +619,7 @@ def _seed_initial_data(conn) -> None:
             ]),
             "Terisi",
             "public/assets/videos/review-type-1-lantai-bawah.mp4",
-            "images/pintu-3.jpeg",
+            "images/pintu-4.jpeg",
             "Lantai 1",
             "Kos Isian (Rp750.000/bulan): dilengkapi spring bed, kipas angin, meja dan kursi, lemari, kamar mandi dalam, serta akses tempat dapur.",
         ),
@@ -618,7 +636,7 @@ def _seed_initial_data(conn) -> None:
             ]),
             "Tersedia",
             "public/assets/videos/review-type-1-lantai-bawah.mp4",
-            "images/pintu-4.jpeg",
+            "images/pintu-5.jpeg",
             "Lantai 1",
             "Kos dengan AC (Rp1.000.000/bulan): dilengkapi fasilitas AC, kamar mandi dalam, dan akses tempat dapur.",
         ),
@@ -635,7 +653,7 @@ def _seed_initial_data(conn) -> None:
             ]),
             "Tersedia",
             "public/assets/videos/review-type-2-lantai-atas.mp4",
-            "images/pintu-5.jpeg",
+            "images/pintu-6.jpeg",
             "Lantai 2",
             "Kos dengan AC lantai 2 (Rp1.000.000/bulan): dilengkapi fasilitas AC, kamar mandi dalam, dan akses tempat dapur.",
         ),
