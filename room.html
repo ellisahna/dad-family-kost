@@ -543,7 +543,14 @@
         document.getElementById("videoFallback").classList.remove("visible");
         video.src = vUrl;
         video.load();
-        video.addEventListener("error", () => showFallback(vUrl, true));
+        video.addEventListener("error", async () => {
+          let existsOnServer = true;
+          try {
+            const headRes = await fetch(vUrl, { method: "HEAD" });
+            if (headRes.status === 404) existsOnServer = false;
+          } catch (e) {}
+          showFallback(vUrl, existsOnServer);
+        });
       }
     }
 

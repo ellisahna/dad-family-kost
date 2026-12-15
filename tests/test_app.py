@@ -158,7 +158,7 @@ class DADFamilyKostTests(unittest.TestCase):
         detail = json.loads(detail_body)
         self.assertIsNotNone(detail["ruko"])
         self.assertEqual(detail["room"]["property_type"], "ruko")
-        self.assertTrue(detail["room"]["video_url"].endswith((".mp4", ".mov")))
+        self.assertEqual(detail["room"]["video_url"], "public/assets/videos/review-ruko.mp4")
 
     def test_owner_route_protection_and_rbac(self) -> None:
         # 1. Anonymous user accessing /owner must be redirected to /login
@@ -298,6 +298,7 @@ class DADFamilyKostTests(unittest.TestCase):
             "/public/assets/videos/review-type-2-lantai-atas.mp4",
             "/public/assets/videos/review-type-1-lantai-bawah.mov",
             "/public/assets/videos/review-type-2-lantai-atas.mov",
+            "/public/assets/videos/review-ruko.mp4",
         ):
             status, headers, raw = client.request_raw("GET", path)
             self.assertEqual(status, 200)
