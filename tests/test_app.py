@@ -503,14 +503,16 @@ class DADFamilyKostTests(unittest.TestCase):
     def test_door_image_migration_is_idempotent(self) -> None:
         conn = get_connection(self.db_path)
         try:
-            conn.execute("DELETE FROM settings WHERE key = 'door_image_order_v2'")
+            conn.execute("DELETE FROM settings WHERE key = 'door_image_order_v6'")
             kost_rows = conn.execute(
                 "SELECT id FROM rooms WHERE property_type = 'kost' ORDER BY id ASC"
             ).fetchall()
-            for idx, row in enumerate(kost_rows, start=1):
+            # Simulate shifted/duplicated state (3, 4, 5, 5, 6) from Vercel screenshot
+            broken_imgs = [3, 4, 5, 5, 6]
+            for img_num, row in zip(broken_imgs, kost_rows):
                 conn.execute(
                     "UPDATE rooms SET fallback_image = ? WHERE id = ?",
-                    (f"images/pintu-{idx}.jpeg", row["id"]),
+                    (f"images/pintu-{img_num}.jpeg", row["id"]),
                 )
             conn.execute(
                 "UPDATE rooms SET fallback_image = ? WHERE property_type = 'ruko'",

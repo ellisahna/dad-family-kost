@@ -516,36 +516,17 @@ def init_db(db_path: str | None = None) -> None:
             _seed_initial_data(conn)
             conn.execute(
                 "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
-                ("door_image_order_v2", "1"),
-            )
-            conn.execute(
-                "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
                 ("kost_room_numbering_v4", "1"),
             )
             conn.execute(
                 "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
                 ("clean_room_names_v5", "1"),
             )
+            conn.execute(
+                "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
+                ("door_image_order_v6", "1"),
+            )
         else:
-            migrated = conn.execute(
-                "SELECT value FROM settings WHERE key = ?",
-                ("door_image_order_v2",),
-            ).fetchone()
-            if not migrated:
-                conn.execute(
-                    "UPDATE rooms SET fallback_image = ? WHERE property_type = 'ruko' AND fallback_image = ?",
-                    ("images/pintu-1.jpeg", "images/pintu-6.jpeg"),
-                )
-                for old_num in range(5, 0, -1):
-                    conn.execute(
-                        "UPDATE rooms SET fallback_image = ? WHERE property_type = 'kost' AND fallback_image = ?",
-                        (f"images/pintu-{old_num + 1}.jpeg", f"images/pintu-{old_num}.jpeg"),
-                    )
-                conn.execute(
-                    "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
-                    ("door_image_order_v2", "1"),
-                )
-
             renumbered = conn.execute(
                 "SELECT value FROM settings WHERE key = ?",
                 ("kost_room_numbering_v4",),
@@ -600,6 +581,42 @@ def init_db(db_path: str | None = None) -> None:
                 conn.execute(
                     "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
                     ("clean_room_names_v5", "1"),
+                )
+
+            door_fixed = conn.execute(
+                "SELECT value FROM settings WHERE key = ?",
+                ("door_image_order_v6",),
+            ).fetchone()
+            if not door_fixed:
+                ruko_rows = conn.execute(
+                    "SELECT id, fallback_image FROM rooms WHERE property_type = 'ruko' ORDER BY id ASC"
+                ).fetchall()
+                if ruko_rows:
+                    first_ruko_fb = (ruko_rows[0]["fallback_image"] or "").strip()
+                    if not first_ruko_fb or first_ruko_fb.startswith("images/pintu-"):
+                        conn.execute(
+                            "UPDATE rooms SET fallback_image = ? WHERE id = ?",
+                            ("images/pintu-1.jpeg", ruko_rows[0]["id"]),
+                        )
+
+                kost_rows = conn.execute(
+                    "SELECT id, name, fallback_image FROM rooms WHERE property_type = 'kost' ORDER BY id ASC"
+                ).fetchall()
+                for idx, row in enumerate(kost_rows[:5]):
+                    cur_fb = (row["fallback_image"] or "").strip()
+                    if cur_fb and not cur_fb.startswith("images/pintu-"):
+                        continue
+                    match_num = re.match(r"^Kamar\s+([2-6])\b", row["name"] or "")
+                    door_num = int(match_num.group(1)) if match_num else (idx + 2)
+                    target_img = f"images/pintu-{door_num}.jpeg"
+                    if cur_fb != target_img:
+                        conn.execute(
+                            "UPDATE rooms SET fallback_image = ? WHERE id = ?",
+                            (target_img, row["id"]),
+                        )
+                conn.execute(
+                    "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
+                    ("door_image_order_v6", "1"),
                 )
 
         conn.commit()
