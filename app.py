@@ -234,19 +234,22 @@ class KostAppHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", "0")
         self.end_headers()
 
-    def _serve_file(self, rel_path: str) -> None:
+    def _serve_file(self, rel_path: str, send_body: bool = True) -> None:
         safe_path = os.path.normpath(os.path.join(BASE_DIR, rel_path.lstrip("/\\")))
         if not safe_path.startswith(BASE_DIR) or not os.path.isfile(safe_path):
             self._send_json(404, {"error": "File tidak ditemukan."})
             return
-        cache_header = None
-        if safe_path.endswith(".html"):
-            cache_header = "no-store"
-        elif rel_path.lstrip("/\\").startswith(("images/", "public/")):
+        cache_header = "no-store"
+        if IS_VERCEL and rel_path.lstrip("/\\").startswith(("images/", "public/")):
             cache_header = "public, max-age=3600"
-        self._serve_absolute_file(safe_path, cache_header)
+        self._serve_absolute_file(safe_path, cache_header, send_body=send_body)
 
-    def _serve_absolute_file(self, safe_path: str, cache_header: str | None = None) -> None:
+    def _serve_absolute_file(
+        self,
+        safe_path: str,
+        cache_header: str | None = None,
+        send_body: bool = True,
+    ) -> None:
         if not os.path.isfile(safe_path):
             self._send_json(404, {"error": "File tidak ditemukan."})
             return
@@ -276,7 +279,11 @@ class KostAppHandler(BaseHTTPRequestHandler):
                 self.send_header("Accept-Ranges", "bytes")
                 self.send_header("Content-Range", f"bytes {start}-{end}/{file_size}")
                 self.send_header("Content-Length", str(chunk_len))
+                if cache_header:
+                    self.send_header("Cache-Control", cache_header)
                 self.end_headers()
+                if not send_body:
+                    return
                 with open(safe_path, "rb") as f:
                     f.seek(start)
                     remaining = chunk_len
@@ -299,6 +306,8 @@ class KostAppHandler(BaseHTTPRequestHandler):
         if cache_header:
             self.send_header("Cache-Control", cache_header)
         self.end_headers()
+        if not send_body:
+            return
         try:
             with open(safe_path, "rb") as f:
                 while True:
@@ -378,8 +387,35 @@ class KostAppHandler(BaseHTTPRequestHandler):
         self._send_html(403, html)
 
     # ==========================================================
-    # GET ROUTER
+    # GET / HEAD ROUTER
     # ==========================================================
+    def do_HEAD(self) -> None:
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+        if path in ("/", "/index.html"):
+            self._serve_file("index.html", send_body=False)
+            return
+        if path in ("/room", "/room.html"):
+            self._serve_file("room.html", send_body=False)
+            return
+        if path.startswith("/images/") or path.startswith("/public/"):
+            self._serve_file(path, send_body=False)
+            return
+        if path.startswith("/api/public/uploads/"):
+            raw_name = path.split("/api/public/uploads/", 1)[1].strip("/")
+            if not re.fullmatch(r"[A-Za-z0-9._-]+", raw_name):
+                self._send_json(404, {"error": "File tidak ditemukan."})
+                return
+            self._serve_absolute_file(
+                os.path.join(UPLOAD_VIDEO_DIR, raw_name),
+                "no-store" if not IS_VERCEL else "public, max-age=3600",
+                send_body=False,
+            )
+            return
+        self.send_response(404)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def do_GET(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path

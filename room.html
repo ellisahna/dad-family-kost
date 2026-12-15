@@ -541,12 +541,16 @@
         showFallback(vUrl || "public/assets/videos/review-type-1-lantai-bawah.mp4", false);
       } else {
         document.getElementById("videoFallback").classList.remove("visible");
-        video.src = vUrl;
+        const playbackUrl =
+          vUrl.startsWith("public/") && !vUrl.includes("?")
+            ? `${vUrl}?v=20261215c`
+            : vUrl;
+        video.src = playbackUrl;
         video.load();
         video.addEventListener("error", async () => {
           let existsOnServer = true;
           try {
-            const headRes = await fetch(vUrl, { method: "HEAD" });
+            const headRes = await fetch(playbackUrl, { method: "HEAD" });
             if (headRes.status === 404) existsOnServer = false;
           } catch (e) {}
           showFallback(vUrl, existsOnServer);
