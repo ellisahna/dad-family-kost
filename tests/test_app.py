@@ -126,6 +126,16 @@ class DADFamilyKostTests(unittest.TestCase):
         self.assertGreaterEqual(len(data["rukos"]), 1)
 
         self.assertEqual(
+            [r["name"] for r in data["kost_rooms"]],
+            [
+                "Kamar 2 Lantai 1 - Kos Kosongan",
+                "Kamar 3 Lantai 1 - Kos Isian",
+                "Kamar 4 Lantai 1 - Kos Isian",
+                "Kamar 5 Lantai 1 - Kos dengan AC",
+                "Kamar 6 Lantai 2 - Kos dengan AC",
+            ],
+        )
+        self.assertEqual(
             [r["fallback_image"] for r in data["kost_rooms"]],
             [
                 "images/pintu-2.jpeg",
@@ -139,6 +149,7 @@ class DADFamilyKostTests(unittest.TestCase):
         first_ruko = data["rukos"][0]
         self.assertEqual(len(first_ruko["rooms"]), 1)
         self.assertEqual(first_ruko["available_rooms"], 1)
+        self.assertEqual(first_ruko["rooms"][0]["name"], "Ruko Unit 1 Area Usaha + Kamar Dalam")
         self.assertEqual(first_ruko["rooms"][0]["fallback_image"], "images/pintu-1.jpeg")
 
         ruko_room_id = first_ruko["rooms"][0]["id"]
@@ -537,6 +548,53 @@ class DADFamilyKostTests(unittest.TestCase):
                 ],
             )
             self.assertEqual(ruko_imgs, ["images/pintu-1.jpeg"])
+        finally:
+            conn.close()
+
+
+        # Also verify old Kamar 1..5 / Type 1 / • / () names migrate cleanly to Kamar 2..6
+        conn = get_connection(self.db_path)
+        try:
+            conn.execute("DELETE FROM settings WHERE key = 'kost_room_numbering_v4'")
+            conn.execute("DELETE FROM settings WHERE key = 'clean_room_names_v5'")
+            old_names = [
+                "Kamar 1 (Type 1 • Lantai 1 - Kos Kosongan)",
+                "Kamar 2 (Type 1 • Lantai 1 - Kos Isian)",
+                "Kamar 3 (Type 1 • Lantai 1 - Kos Isian)",
+                "Kamar 4 (Type 1 • Lantai 1 - Kos dengan AC)",
+                "Kamar 5 (Type 2 • Lantai 2 - Kos dengan AC)",
+            ]
+            kost_ids = [
+                r["id"]
+                for r in conn.execute(
+                    "SELECT id FROM rooms WHERE property_type = 'kost' ORDER BY id ASC"
+                ).fetchall()
+            ]
+            for rid, old_name in zip(kost_ids, old_names):
+                conn.execute("UPDATE rooms SET name = ? WHERE id = ?", (old_name, rid))
+            conn.commit()
+        finally:
+            conn.close()
+
+        init_db(self.db_path)
+        conn = get_connection(self.db_path)
+        try:
+            migrated_names = [
+                r["name"]
+                for r in conn.execute(
+                    "SELECT name FROM rooms WHERE property_type = 'kost' ORDER BY id ASC"
+                ).fetchall()
+            ]
+            self.assertEqual(
+                migrated_names,
+                [
+                    "Kamar 2 Lantai 1 - Kos Kosongan",
+                    "Kamar 3 Lantai 1 - Kos Isian",
+                    "Kamar 4 Lantai 1 - Kos Isian",
+                    "Kamar 5 Lantai 1 - Kos dengan AC",
+                    "Kamar 6 Lantai 2 - Kos dengan AC",
+                ],
+            )
         finally:
             conn.close()
 

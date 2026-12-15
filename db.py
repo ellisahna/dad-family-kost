@@ -518,6 +518,14 @@ def init_db(db_path: str | None = None) -> None:
                 "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
                 ("door_image_order_v2", "1"),
             )
+            conn.execute(
+                "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
+                ("kost_room_numbering_v4", "1"),
+            )
+            conn.execute(
+                "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
+                ("clean_room_names_v5", "1"),
+            )
         else:
             migrated = conn.execute(
                 "SELECT value FROM settings WHERE key = ?",
@@ -536,6 +544,62 @@ def init_db(db_path: str | None = None) -> None:
                 conn.execute(
                     "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
                     ("door_image_order_v2", "1"),
+                )
+
+            renumbered = conn.execute(
+                "SELECT value FROM settings WHERE key = ?",
+                ("kost_room_numbering_v4",),
+            ).fetchone()
+            if not renumbered:
+                kost_rows = conn.execute(
+                    "SELECT id, name FROM rooms WHERE property_type = 'kost' ORDER BY id ASC"
+                ).fetchall()
+                has_kamar_6 = any(re.match(r"^Kamar\s+6\b", r["name"] or "") for r in kost_rows)
+                if not has_kamar_6:
+                    for r in kost_rows:
+                        old_name = r["name"] or ""
+                        new_name = re.sub(
+                            r"^Kamar\s+([1-5])\b",
+                            lambda m: f"Kamar {int(m.group(1)) + 1}",
+                            old_name,
+                        )
+                        if new_name != old_name:
+                            conn.execute(
+                                "UPDATE rooms SET name = ? WHERE id = ?",
+                                (new_name, r["id"]),
+                            )
+                conn.execute(
+                    "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
+                    ("kost_room_numbering_v4", "1"),
+                )
+
+            cleaned_names = conn.execute(
+                "SELECT value FROM settings WHERE key = ?",
+                ("clean_room_names_v5",),
+            ).fetchone()
+            if not cleaned_names:
+                for r in conn.execute("SELECT id, name FROM rooms ORDER BY id ASC").fetchall():
+                    orig_name = r["name"] or ""
+                    clean_name = re.sub(r"\bType\s*[12]\b", "", orig_name, flags=re.IGNORECASE)
+                    clean_name = clean_name.replace("•", " ").replace("(", " ").replace(")", " ")
+                    clean_name = re.sub(r"\s+", " ", clean_name).strip()
+                    if clean_name != orig_name:
+                        conn.execute(
+                            "UPDATE rooms SET name = ? WHERE id = ?",
+                            (clean_name, r["id"]),
+                        )
+                for rk in conn.execute("SELECT id, floor_info FROM rukos ORDER BY id ASC").fetchall():
+                    orig_info = rk["floor_info"] or ""
+                    clean_info = orig_info.replace("•", " ").replace("(", " ").replace(")", " ")
+                    clean_info = re.sub(r"\s+", " ", clean_info).strip()
+                    if clean_info != orig_info:
+                        conn.execute(
+                            "UPDATE rukos SET floor_info = ? WHERE id = ?",
+                            (clean_info, rk["id"]),
+                        )
+                conn.execute(
+                    "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
+                    ("clean_room_names_v5", "1"),
                 )
 
         conn.commit()
@@ -569,7 +633,7 @@ def _seed_initial_data(conn) -> None:
         (
             "kost",
             None,
-            "Kamar 1 (Type 1 • Lantai 1 - Kos Kosongan)",
+            "Kamar 2 Lantai 1 - Kos Kosongan",
             "Kos Kosongan",
             600000,
             json.dumps([
@@ -586,7 +650,7 @@ def _seed_initial_data(conn) -> None:
         (
             "kost",
             None,
-            "Kamar 2 (Type 1 • Lantai 1 - Kos Isian)",
+            "Kamar 3 Lantai 1 - Kos Isian",
             "Kos Isian",
             750000,
             json.dumps([
@@ -606,7 +670,7 @@ def _seed_initial_data(conn) -> None:
         (
             "kost",
             None,
-            "Kamar 3 (Type 1 • Lantai 1 - Kos Isian)",
+            "Kamar 4 Lantai 1 - Kos Isian",
             "Kos Isian",
             750000,
             json.dumps([
@@ -626,7 +690,7 @@ def _seed_initial_data(conn) -> None:
         (
             "kost",
             None,
-            "Kamar 4 (Type 1 • Lantai 1 - Kos dengan AC)",
+            "Kamar 5 Lantai 1 - Kos dengan AC",
             "Kos dengan AC",
             1000000,
             json.dumps([
@@ -643,7 +707,7 @@ def _seed_initial_data(conn) -> None:
         (
             "kost",
             None,
-            "Kamar 5 (Type 2 • Lantai 2 - Kos dengan AC)",
+            "Kamar 6 Lantai 2 - Kos dengan AC",
             "Kos dengan AC",
             1000000,
             json.dumps([
@@ -681,7 +745,7 @@ def _seed_initial_data(conn) -> None:
             "Ruko DAD Family Comal",
             "Jl. Raya Susukan - Kabongan, Kec. Comal, Kab. Pemalang",
             "Unit nomor 1 merupakan ruko strategis pinggir jalan dengan area usaha di depan dan kamar tidur pribadi di dalamnya (Rp1.200.000/bulan).",
-            "Unit Nomor 1 (Ruko • Area Usaha + Kamar Dalam)",
+            "Unit Nomor 1 Ruko Area Usaha + Kamar Dalam",
             "public/assets/videos/review-type-1-lantai-bawah.mp4",
             "Tersedia",
         ),
@@ -692,7 +756,7 @@ def _seed_initial_data(conn) -> None:
         (
             "ruko",
             ruko_id,
-            "Ruko Unit 1 (Area Usaha + Kamar Dalam)",
+            "Ruko Unit 1 Area Usaha + Kamar Dalam",
             "Type Ruko",
             1200000,
             json.dumps([
@@ -719,7 +783,7 @@ def _seed_initial_data(conn) -> None:
             row,
         )
 
-    # 4. Seed active tenancy for Budi Santoso in Kamar 2 with next_due_date = today + 3 days (H-3!)
+    # 4. Seed active tenancy for Budi Santoso in Kamar 3 with next_due_date = today + 3 days (H-3!)
     today = datetime.date.today()
     due_h3 = today + datetime.timedelta(days=3)
     check_in = subtract_one_month(due_h3)
@@ -741,7 +805,7 @@ def _seed_initial_data(conn) -> None:
             due_h3.isoformat(),
             750000,
             "Belum Bayar",
-            "Penghuni aktif Kamar 2 (contoh data untuk demo pengingat H-3).",
+            "Penghuni aktif Kamar 3 (contoh data untuk demo pengingat H-3).",
         ),
     )
 
