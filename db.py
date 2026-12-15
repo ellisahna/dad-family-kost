@@ -524,7 +524,7 @@ def init_db(db_path: str | None = None) -> None:
             )
             conn.execute(
                 "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
-                ("door_image_order_v6", "1"),
+                ("door_image_order_v9", "1"),
             )
             conn.execute(
                 "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
@@ -589,7 +589,7 @@ def init_db(db_path: str | None = None) -> None:
 
             door_fixed = conn.execute(
                 "SELECT value FROM settings WHERE key = ?",
-                ("door_image_order_v6",),
+                ("door_image_order_v9",),
             ).fetchone()
             if not door_fixed:
                 ruko_rows = conn.execute(
@@ -597,7 +597,11 @@ def init_db(db_path: str | None = None) -> None:
                 ).fetchall()
                 if ruko_rows:
                     first_ruko_fb = (ruko_rows[0]["fallback_image"] or "").strip()
-                    if not first_ruko_fb or first_ruko_fb.startswith("images/pintu-"):
+                    if (
+                        not first_ruko_fb
+                        or "pintu-" in first_ruko_fb
+                        or first_ruko_fb.endswith("interior-kamar.jpeg")
+                    ):
                         conn.execute(
                             "UPDATE rooms SET fallback_image = ? WHERE id = ?",
                             ("images/pintu-1.jpeg", ruko_rows[0]["id"]),
@@ -606,12 +610,20 @@ def init_db(db_path: str | None = None) -> None:
                 kost_rows = conn.execute(
                     "SELECT id, name, fallback_image FROM rooms WHERE property_type = 'kost' ORDER BY id ASC"
                 ).fetchall()
+                used_door_nums: set[int] = set()
                 for idx, row in enumerate(kost_rows[:5]):
                     cur_fb = (row["fallback_image"] or "").strip()
-                    if cur_fb and not cur_fb.startswith("images/pintu-"):
+                    if (
+                        cur_fb
+                        and "pintu-" not in cur_fb
+                        and not cur_fb.endswith("interior-kamar.jpeg")
+                    ):
                         continue
-                    match_num = re.match(r"^Kamar\s+([2-6])\b", row["name"] or "")
+                    match_num = re.match(r"^\s*Kamar\s+([2-6])\b", row["name"] or "", flags=re.IGNORECASE)
                     door_num = int(match_num.group(1)) if match_num else (idx + 2)
+                    if door_num in used_door_nums:
+                        door_num = next(n for n in (2, 3, 4, 5, 6) if n not in used_door_nums)
+                    used_door_nums.add(door_num)
                     target_img = f"images/pintu-{door_num}.jpeg"
                     if cur_fb != target_img:
                         conn.execute(
@@ -620,7 +632,7 @@ def init_db(db_path: str | None = None) -> None:
                         )
                 conn.execute(
                     "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
-                    ("door_image_order_v6", "1"),
+                    ("door_image_order_v9", "1"),
                 )
 
             ruko_vid = conn.execute(

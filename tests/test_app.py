@@ -504,7 +504,7 @@ class DADFamilyKostTests(unittest.TestCase):
     def test_door_image_migration_is_idempotent(self) -> None:
         conn = get_connection(self.db_path)
         try:
-            conn.execute("DELETE FROM settings WHERE key = 'door_image_order_v6'")
+            conn.execute("DELETE FROM settings WHERE key = 'door_image_order_v9'")
             kost_rows = conn.execute(
                 "SELECT id FROM rooms WHERE property_type = 'kost' ORDER BY id ASC"
             ).fetchall()

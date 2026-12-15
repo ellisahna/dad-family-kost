@@ -399,7 +399,6 @@
         <div id="roomFormError" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:var(--danger); padding:0.75rem 1rem; border-radius:10px; font-size:0.84rem; font-weight:600; margin-bottom:1rem;"></div>
         <form id="roomForm" onsubmit="saveRoom(event)">
           <input type="hidden" id="editRoomId">
-          <input type="hidden" id="rFallbackImage">
           <div class="form-grid">
             <div class="form-group">
               <label>Kategori Properti</label>
@@ -435,6 +434,18 @@
             <div class="form-group">
               <label>Lantai</label>
               <input type="text" id="rFloor" value="Lantai 1">
+            </div>
+            <div class="form-group">
+              <label>Gambar Pintu Unit</label>
+              <select id="rFallbackImage">
+                <option value="images/pintu-2.jpeg">Pintu Nomor 2</option>
+                <option value="images/pintu-3.jpeg">Pintu Nomor 3</option>
+                <option value="images/pintu-4.jpeg">Pintu Nomor 4</option>
+                <option value="images/pintu-5.jpeg">Pintu Nomor 5</option>
+                <option value="images/pintu-6.jpeg">Pintu Nomor 6</option>
+                <option value="images/pintu-1.jpeg">Pintu Nomor 1 (Ruko)</option>
+                <option value="images/interior-kamar.jpeg">Foto Interior Kamar</option>
+              </select>
             </div>
             <div class="form-group">
               <label>Tour Video Kamar (.mp4 / .mov / .webm)</label>
@@ -992,7 +1003,15 @@
       document.getElementById("cancelEditRoomBtn").style.display = "inline-block";
       document.getElementById("roomSubmitBtn").textContent = "💾 Simpan Perubahan Kamar";
       document.getElementById("editRoomId").value = r.id;
-      document.getElementById("rFallbackImage").value = r.fallback_image || "images/interior-kamar.jpeg";
+      const fbSelect = document.getElementById("rFallbackImage");
+      const fbVal = r.fallback_image || "images/pintu-2.jpeg";
+      if (!Array.from(fbSelect.options).some(o => o.value === fbVal)) {
+        const opt = document.createElement("option");
+        opt.value = fbVal;
+        opt.textContent = fbVal;
+        fbSelect.appendChild(opt);
+      }
+      fbSelect.value = fbVal;
       const quickSel = document.getElementById("quickEditRoomSelect");
       if (quickSel) quickSel.value = String(r.id);
 
@@ -1022,7 +1041,7 @@
       showRoomFormError("");
       document.getElementById("roomForm").reset();
       document.getElementById("editRoomId").value = "";
-      document.getElementById("rFallbackImage").value = "";
+      document.getElementById("rFallbackImage").value = "images/pintu-2.jpeg";
       document.getElementById("rVideo").value = "";
       const quickSel = document.getElementById("quickEditRoomSelect");
       if (quickSel) quickSel.value = "";
