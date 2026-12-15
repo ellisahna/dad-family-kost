@@ -6,7 +6,6 @@ tests/
 *.pyc
 *.MOV
 *.mov
-!public/assets/videos/review-ruko.mov
 *.pdf
 .env
 config.json

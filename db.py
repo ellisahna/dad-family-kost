@@ -528,7 +528,7 @@ def init_db(db_path: str | None = None) -> None:
             )
             conn.execute(
                 "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
-                ("ruko_video_v7", "1"),
+                ("ruko_video_v8", "1"),
             )
         else:
             renumbered = conn.execute(
@@ -625,29 +625,37 @@ def init_db(db_path: str | None = None) -> None:
 
             ruko_vid = conn.execute(
                 "SELECT value FROM settings WHERE key = ?",
-                ("ruko_video_v7",),
+                ("ruko_video_v8",),
             ).fetchone()
             if not ruko_vid:
                 conn.execute(
                     """
                     UPDATE rukos
                     SET video_url = ?
-                    WHERE video_url IS NULL OR video_url = '' OR video_url = ?
+                    WHERE video_url IS NULL OR video_url = '' OR video_url IN (?, ?)
                     """,
-                    ("public/assets/videos/review-ruko.mov", "public/assets/videos/review-type-1-lantai-bawah.mp4"),
+                    (
+                        "public/assets/videos/review-ruko.mp4",
+                        "public/assets/videos/review-type-1-lantai-bawah.mp4",
+                        "public/assets/videos/review-ruko.mov",
+                    ),
                 )
                 conn.execute(
                     """
                     UPDATE rooms
                     SET video_url = ?
                     WHERE property_type = 'ruko'
-                      AND (video_url IS NULL OR video_url = '' OR video_url = ?)
+                      AND (video_url IS NULL OR video_url = '' OR video_url IN (?, ?))
                     """,
-                    ("public/assets/videos/review-ruko.mov", "public/assets/videos/review-type-1-lantai-bawah.mp4"),
+                    (
+                        "public/assets/videos/review-ruko.mp4",
+                        "public/assets/videos/review-type-1-lantai-bawah.mp4",
+                        "public/assets/videos/review-ruko.mov",
+                    ),
                 )
                 conn.execute(
                     "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
-                    ("ruko_video_v7", "1"),
+                    ("ruko_video_v8", "1"),
                 )
 
         conn.commit()
@@ -794,7 +802,7 @@ def _seed_initial_data(conn) -> None:
             "Jl. Raya Susukan - Kabongan, Kec. Comal, Kab. Pemalang",
             "Unit nomor 1 merupakan ruko strategis pinggir jalan dengan area usaha di depan dan kamar tidur pribadi di dalamnya (Rp1.200.000/bulan).",
             "Unit Nomor 1 Ruko Area Usaha + Kamar Dalam",
-            "public/assets/videos/review-ruko.mov",
+            "public/assets/videos/review-ruko.mp4",
             "Tersedia",
         ),
     )
@@ -814,7 +822,7 @@ def _seed_initial_data(conn) -> None:
                 "Kamar mandi dalam & akses dapur",
             ]),
             "Tersedia",
-            "public/assets/videos/review-ruko.mov",
+            "public/assets/videos/review-ruko.mp4",
             "images/pintu-1.jpeg",
             "Lantai 1",
             "Unit nomor 1 merupakan ruko dengan harga sewa Rp1.200.000/bulan. Menggabungkan ruang usaha di bagian depan dan kamar tidur pribadi lengkap di dalamnya.",

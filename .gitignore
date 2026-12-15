@@ -13,7 +13,6 @@ dist/
 # File mentah berukuran besar / duplikat (versi web sudah ada di images/ dan public/assets/)
 *.MOV
 *.mov
-!public/assets/videos/review-ruko.mov
 Gambar pintu no *.jpeg
 gambar denah.jpeg
 gambar *.jpeg
